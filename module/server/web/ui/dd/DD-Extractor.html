@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src blob:; img-src data: blob:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Trích ảnh Demon Duel · OAS</title>
+<style>
+:root{font:15px/1.48 "Segoe UI",Arial,sans-serif;color:#193b38;background:#f4f6f2;--green:#146354;--muted:#546d65;--line:#d5e1da}
+*{box-sizing:border-box}
+body,h1,h2,p,fieldset{margin:0}
+[hidden]{display:none!important}
+header{background:#103e39;color:#fff}
+main,.top{width:min(1220px,94%);margin:auto}
+.top,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.top{padding:21px 0}
+.mark{display:grid;place-items:center;width:46px;height:46px;background:#e7b66b;color:#143e37;border-radius:14px;font-size:19px;font-weight:800}
+h1{font-size:22px;line-height:1.15}
+.top p{font-size:13px;color:#cce2d9;margin-top:4px}
+.right{margin-left:auto}
+.local{font-size:13px;border:1px solid #659086;border-radius:25px;padding:6px 13px;color:#e0f9ed}
+main{padding:20px 0 50px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 357px;gap:16px;align-items:start}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}
+.panel+.panel,.gap{margin-top:14px}
+h2{font-size:16px}
+.step{display:inline-block;margin-right:7px;color:var(--green);font-size:13px}
+small,.hint{color:var(--muted);font-size:13px}
+.hint{margin-top:8px}
+button,input,select{font:inherit;font-size:14px;color:inherit;accent-color:var(--green)}
+button,select,input[type=number]{background:#fff;border:1px solid #bfd1c7;border-radius:9px;padding:8px 11px;min-width:0}
+button,select,label{cursor:pointer}
+button{font-weight:600}
+button:hover{border-color:var(--green);background:#e8f3ef}
+.primary{background:var(--green);color:white;border-color:var(--green)}
+.primary:hover{background:#0b5045}
+button:disabled{opacity:.52;cursor:default}
+:focus-visible{outline:3px solid #4aa398;outline-offset:2px}
+fieldset{padding:0;border:0;min-width:0}
+#meta{flex:1;min-width:130px;overflow-wrap:anywhere}
+#stage{background:#182e2e;border-radius:11px;overflow:hidden;position:relative;display:grid;place-items:center;margin:14px auto 0;color:#e3efec}
+#empty{padding:20px;min-height:260px;text-align:center;display:grid;align-content:center;justify-items:center;gap:9px}
+#empty svg{color:#9ccac0}
+#empty small{color:#c6dcd6}
+video{display:block;width:100%;height:auto;max-height:63vh;object-fit:fill}
+#overlay{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#time{font-variant-numeric:tabular-nums;font-size:13px}
+#timeline{flex:1;min-width:75px}
+#preview{max-width:100%;max-height:170px;background:#1a2927;border-radius:6px;display:block;margin-top:8px}
+#regions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:13px 0}
+.region{border:1px solid var(--line);border-radius:9px;display:flex;align-items:center;padding:2px 4px}
+.region.selected{background:#e8f5ef;border-color:var(--green)}
+.region input{width:16px;height:16px;flex-shrink:0}
+.region button{background:none;text-align:left;border:none;font-weight:500;font-size:13px;flex:1;padding:6px 4px}
+#boxTools{padding:10px 0 0;border-top:1px solid var(--line)}
+#boxTools button{font-size:13px;padding:6px 9px}
+#boxTools label{font-size:13px}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opts label{font-size:13px;font-weight:600}
+.opts select,.opts input,#output{display:block;width:100%;margin-top:4px;font-weight:400}
+#output{margin-top:10px}
+.actions{margin-top:15px}
+.actions button{flex:1}
+#job{background:#e9f4ef;border-color:#b5d9cb}
+#message,#status,#folderLabel{overflow-wrap:anywhere}
+#message{color:#882d18;padding:10px 12px;border:1px solid #eecab2;background:#fff5e9;border-radius:9px;margin-bottom:12px}
+progress{width:100%;height:12px;accent-color:var(--green);margin:10px 0}
+#counts{font-variant-numeric:tabular-nums}
+#saveLink{display:block;padding:12px;background:#fff;border-radius:8px;color:var(--green);font-weight:600;margin-top:10px}
+#stop{color:#903521}
+summary{font-weight:600;cursor:pointer}
+details p{margin-top:9px;font-size:14px}
+body.dragging #stage{outline:4px solid #61bc99}
+@media(max-width:920px){.grid{grid-template-columns:1fr}.local{margin:0}.panel{padding:14px}#empty{min-height:190px}}
+</style>
+</head>
+<body>
+<header><div class="top"><div class="mark">DD</div><div><h1>Trích ảnh Demon Duel</h1><p>Onmyoji · Global · Steam · English</p></div><span class="local right">● Xử lý ngay trên máy</span></div></header>
+<main>
+<noscript>Hãy bật JavaScript trong Chrome hoặc Edge để chạy công cụ.</noscript>
+<div id="message" role="alert" hidden></div>
+<div class="grid">
+<div>
+<section class="panel">
+<div class="row"><h2><span class="step">01</span>Video nguồn</h2><button id="pick" class="primary right">Chọn video</button><input id="file" type="file" accept="video/*,.mp4,.webm,.mov,.m4v" hidden></div>
+<p id="meta" class="hint">Chọn tệp MP4 trên máy hoặc kéo thả vào trang này. Video gốc được giữ nguyên.</p>
+<div id="stage">
+<div id="empty"><svg width="60" height="50" viewBox="0 0 60 50" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><rect x="3" y="5" width="54" height="40" rx="7"/><path d="M25 17L38 25L25 33Z" fill="currentColor"/></svg>
+<strong>Kéo video vào đây</strong><small>Ưu tiên MP4 H.264 · Không tải video lên mạng</small></div>
+<video muted playsinline preload="auto" hidden></video><canvas id="overlay" hidden></canvas>
+</div>
+<fieldset id="scrub" disabled>
+<div class="row gap"><button id="play">Phát</button><input type="range" min="0" max="1" step="0.05" value="0" id="timeline" aria-label="Vị trí video"><span id="time">00:00 / 00:00</span></div>
+<div class="row gap"><button id="inPoint">Bắt đầu tại đây</button><button id="outPoint">Kết thúc tại đây</button><button id="reframe">Dò lại viền đen</button><button id="whole">Dùng cả khung</button></div>
+</fieldset>
+<p class="hint" id="how">Tua đến cảnh có cửa hàng. Chọn tên vùng ở bước 02 rồi kéo một hình chữ nhật trên video để chỉnh ô cắt. Mỗi vùng giữ nguyên vị trí trong cả đoạn. Dò lại viền đen hoặc dùng cả khung sẽ đặt lại các vùng đã chỉnh.</p>
+<div id="sample" hidden class="gap"><div class="row"><strong id="cropName"></strong><small id="cropSize" class="right"></small></div><canvas id="preview"></canvas></div>
+</section>
+<section class="panel" id="job">
+<div class="row"><h2 id="status" role="status">Chưa chọn video</h2><button class="right" id="stop" hidden>Dừng và đóng gói</button></div>
+<progress id="progress" value="0" max="1"></progress>
+<div id="counts">0 khung đã xét · 0 ảnh · 0 gói ZIP</div>
+<p id="folderLabel" class="hint"></p>
+<a id="saveLink" hidden>Tải ZIP</a>
+<button id="resume" hidden class="gap">Đã lưu, tiếp tục</button>
+</section>
+<details class="panel"><summary>Trong gói ZIP có gì?</summary>
+<p>Mỗi gói mở độc lập, gồm ảnh theo thư mục và tệp manifest.json ghi thời điểm lấy mẫu, kích thước và tọa độ cắt theo pixel. Tên ảnh chứa số mili giây từ đầu video. Các vùng một màu luôn được bỏ qua. Ảnh chỉ được chia theo vùng, chưa gán tên thức thần.</p>
+<p>Chọn vùng Ngự hồn khi trích một đoạn đang mở bảng trang bị. Hãy kiểm tra lại vị trí và kéo để chỉnh nếu cần. Khi bảng này đóng, ảnh cùng vị trí có thể chứa nội dung khác.</p>
+<p>Bộ lọc so sánh từng vùng với những mẫu gần đây. Nếu cần giữ thay đổi rất nhỏ, hãy tắt lọc ảnh trùng. Tên nhân vật, tin nhắn hoặc thông báo có thể xuất hiện trong ảnh. Kiểm tra trước khi chia sẻ.</p>
+</details>
+</div>
+<div>
+<fieldset class="panel" id="zones">
+<h2><span class="step">02</span>Vùng cần trích</h2>
+<div id="regions"></div>
+<div id="boxTools">
+<div class="row"><button id="reset">Đặt lại vùng này</button><button id="resetAll">Đặt lại mọi vùng</button></div>
+<label class="row gap"><input id="cards" type="checkbox">Lưu thêm 5 ô cửa hàng bằng nhau</label>
+</div>
+<p class="hint">Dấu tích chọn vùng cần lưu. Bấm tên để xem vị trí. Vùng HP và toàn cảnh có thể chứa tên người chơi.</p>
+</fieldset>
+<fieldset id="options" class="panel">
+<h2><span class="step">03</span>Lấy mẫu và lưu ảnh</h2>
+<div class="opts">
+<label>Từ giây<input id="start" type="number" value="0" min="0" step="any"></label>
+<label>Đến giây<input id="end" type="number" placeholder="Hết video" min="0" step="any"></label>
+<label>Mỗi lần cách nhau<select id="step"><option value=".5">0,5 giây</option><option value="1">1 giây</option><option value="2" selected>2 giây</option><option value="5">5 giây</option><option value="10">10 giây</option></select></label>
+<label>Giới hạn mỗi ZIP<select id="size"><option>5 MB</option><option>10 MB</option><option selected>20 MB</option><option>45 MB</option><option>90 MB</option></select></label>
+<label>Định dạng<select id="format"><option value="jpeg">JPG · 94%</option><option value="png">PNG · giữ nét</option></select></label>
+<label>Lọc ảnh gần trùng<select id="filter"><option value="1">Vừa</option><option value="2">Mạnh</option><option value="0">Tắt</option></select></label>
+</div>
+<select id="output" aria-label="Cách lưu"><option value="dir">Tự lưu vào thư mục đã chọn</option><option value="manual">Tải từng gói ZIP</option></select>
+<p id="estimate" class="hint">Nên thử một đoạn ngắn trước khi xử lý toàn bộ video.</p>
+<div class="row actions"><button id="trial" disabled>Thử 10 khung</button><button class="primary" id="run" disabled>Trích ảnh</button></div>
+<p class="hint">Giữ trang mở đến khi hoàn tất. Mỗi lần chạy tạo bộ ZIP riêng. Video và âm thanh không nằm trong ZIP.</p>
+</fieldset>
+</div>
+</div>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const video = document.querySelector("video");
+const overlay = $("overlay"), preview = $("preview");
+const canvas = () => document.createElement("canvas");
+const frame = canvas(), tiny = canvas(), crop = canvas();
+const probe = tiny.getContext("2d",{willReadFrequently:true});
+function warn(msg){
+  $("message").textContent=msg;
+  $("message").hidden=!msg;
+  if(msg)$("message").scrollIntoView({block:"nearest"});
+}
+const pad = x => String(x).padStart(2,"0");
+const clock = t => [Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(pad).join(":");
+const bounds = (x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+let ready = false, busy = false, stopping = false, currentURL, drag, pending, area;
+let active = "shop", regions = {};
+// Approximate relative bounds in the game area, excluding letterboxing. All are editable.
+const defaults = {
+  shop:["Cửa hàng",true,[.36,.055,.95,.427]],
+  field:["Quân trên sân",true,[.18,.39,.807,.794]],
+  bench:["Hàng dự bị",true,[.18,.737,.84,.998]],
+  traits:["Liên kết và Ấn",true,[.025,.117,.19,.775]],
+  round:["Vòng đấu",true,[.30,0,.71,.092]],
+  gold:["Vàng",true,[.84,.805,.985,1]],
+  level:["Cấp và EXP",true,[.012,.747,.20,1]],
+  hp:["HP và đối thủ",false,[.815,.045,.998,.785]],
+  souls:["Ngự hồn",false,[.195,.13,.81,.86]],
+  charms:["Phù chú",false,[.11,.11,.89,.90]],
+  full:["Toàn cảnh",false,[0,0,1,1]]
+};
+const ids = Object.keys(defaults);
+const chosen = id => $("check-"+id).checked;
+const checked = () => ids.filter(chosen);
+const box = (r,b) => [
+  b[0]+Math.round((b[2]-b[0])*r[0]), b[1]+Math.round((b[3]-b[1])*r[1]),
+  b[0]+Math.round((b[2]-b[0])*r[2]), b[1]+Math.round((b[3]-b[1])*r[3])
+];
+function initial(id) {
+  return box(defaults[id][2],area);
+}
+function adjustArea(rect) {
+  area=rect;
+  for (const id of ids) regions[id]=initial(id);
+  update();
+}
+function detectArea() {
+  tiny.width=320; tiny.height=180;
+  probe.drawImage(video,0,0,320,180);
+  const pix=probe.getImageData(0,0,320,180).data;
+  function trim(vertical) {
+    const limit=vertical ? 180 : 320, count=vertical ? 320 : 180;
+    const dark = i => {
+      let black=0;
+      for(let j=0;j<count;j++){
+        const k=(vertical ? i*320+j : j*320+i)*4;
+        if (pix[k]+pix[k+1]+pix[k+2]<38) black++;
+      }
+      return black/count>.77;
+    };
+    let a=0,b=0;
+    while(a<limit*.24 && dark(a)) a++;
+    while(b<limit*.24 && dark(limit-1-b)) b++;
+    if (Math.min(a,b)<2 || Math.max(a,b)>=limit*.24 || Math.abs(a-b)>limit*.05) return 0;
+    return Math.min(a,b)/limit;
+  }
+  const x=Math.round(trim(false)*frame.width), y=Math.round(trim(true)*frame.height);
+  adjustArea([x,y,frame.width-x,frame.height-y]);
+}
+function boxes() {
+  const all = checked().map(id=>[id,regions[id]]);
+  if(chosen("shop") && $("cards").checked) for(let i=0;i<5;i++) {
+    all.push(["card"+(i+1),box([i/5,0,(i+1)/5,1],regions.shop)]);
+  }
+  return all;
+}
+function update(){
+  for (const id of ids) $("zone-"+id).classList.toggle("selected",id===active);
+  $("cards").disabled=!chosen("shop");
+  if (!ready) return;
+  const {width:w,height:h}=frame;
+  const ctx=overlay.getContext("2d");
+  ctx.clearRect(0,0,w,h);
+  const [x,y,x1,y1]=drag ? drag.rect : regions[active];
+  const sw=x1-x,sh=y1-y;
+  ctx.fillStyle="#071c2090";
+  ctx.fillRect(0,0,w,h);
+  ctx.clearRect(x,y,sw,sh);
+  ctx.strokeStyle="#ffcf61";
+  ctx.lineWidth=Math.max(2,w/450);
+  ctx.strokeRect(x,y,sw,sh);
+  if (active==="shop" && $("cards").checked) {
+    for(let i=1;i<5;i++) ctx.strokeRect(x+sw*i/5,y,0,sh);
+  }
+  $("cropName").textContent=defaults[active][0]+(chosen(active)?"":" · Chưa chọn lưu");
+  $("cropSize").textContent=sw+" × "+sh+" px";
+  if (sw && sh) {
+    const scale=Math.min(1,850/sw,245/sh);
+    preview.width=Math.max(1,Math.round(sw*scale));
+    preview.height=Math.max(1,Math.round(sh*scale));
+    preview.getContext("2d").drawImage(video,x,y,sw,sh,0,0,preview.width,preview.height);
+  }
+  estimate();
+}
+function estimate(){
+  if(!ready)return;
+  const n=Math.ceil((Math.min(video.duration,Number($("end").value || video.duration))-Number($("start").value)) / Number($("step").value));
+  $("estimate").textContent = n>0 ? n.toLocaleString("vi-VN")+" khung · tối đa "+(n*boxes().length).toLocaleString("vi-VN")+" ảnh trước khi lọc." : "Kiểm tra lại khoảng thời gian.";
+}
+for(const id of ids){
+  const div=document.createElement("div"), input=document.createElement("input"), b=document.createElement("button");
+  div.className="region"; div.id="zone-"+id;
+  input.type="checkbox"; input.id="check-"+id; input.checked=defaults[id][1];
+  input.setAttribute("aria-label","Lưu "+defaults[id][0]);
+  b.textContent=defaults[id][0];
+  input.onchange=b.onclick=()=>{active=id;update();};
+  div.append(input,b); $("regions").append(div);
+}
+update();
+$("reset").onclick=()=>{if(ready){regions[active]=initial(active);update();}};
+$("resetAll").onclick=()=>{if(ready)adjustArea(area);};
+$("whole").onclick=()=>adjustArea([0,0,frame.width,frame.height]);
+$("reframe").onclick=detectArea;
+$("cards").onchange=update;
+$("options").oninput=estimate;
+function point(e){
+  const b=overlay.getBoundingClientRect();
+  return [bounds(Math.round((e.clientX-b.left)*frame.width/b.width),0,frame.width),
+    bounds(Math.round((e.clientY-b.top)*frame.height/b.height),0,frame.height)];
+}
+overlay.onpointerdown=e=>{
+  if(!ready || busy || e.button!==0)return;
+  video.pause(); overlay.setPointerCapture(e.pointerId);
+  drag={from:point(e),rect:regions[active]};
+};
+overlay.onpointermove=e=>{
+  if(!drag)return;
+  const [x,y]=point(e), [a,b]=drag.from;
+  drag.rect=[Math.min(a,x),Math.min(b,y),Math.max(a,x),Math.max(b,y)];
+  update();
+};
+overlay.onpointerup=e=>{
+  if(!drag)return;
+  const [a,b,c,d]=drag.rect;
+  if(c-a>=16 && d-b>=12) regions[active]=drag.rect;
+  drag=null; update();
+};
+overlay.onpointercancel=()=>{drag=null;update();};
+function enable(){
+  $("pick").disabled=busy;
+  $("scrub").disabled=!ready||busy;
+  $("zones").disabled=$("options").disabled=busy;
+  $("trial").disabled=$("run").disabled=!ready||busy;
+  $("stop").hidden=!busy;
+  $("stop").disabled=stopping;
+}
+function load(file){
+  if(!file || busy)return;
+  warn(""); ready=false; drag=null; enable();
+  video.pause();
+  if(currentURL) URL.revokeObjectURL(currentURL);
+  currentURL=URL.createObjectURL(file);
+  $("meta").textContent=file.name+" · "+(file.size/1e6).toFixed(1)+" MB";
+  $("status").textContent="Đang mở video…";
+  $("counts").textContent=$("folderLabel").textContent="";
+  $("progress").value=0;
+  $("empty").hidden=false;
+  video.hidden=overlay.hidden=$("sample").hidden=true;
+  $("start").value=0; $("end").value="";
+  video.onloadeddata=()=>{
+    if(!(video.duration>0 && Number.isFinite(video.duration)) || video.videoWidth<160 || video.videoHeight<90){
+      warn("Không xác định được độ dài hoặc kích thước video. Thử MP4 H.264."); $("status").textContent="Chưa thể đọc video";return;
+    }
+    const w=video.videoWidth,h=video.videoHeight;
+    overlay.width=frame.width=w; overlay.height=frame.height=h;
+    $("meta").textContent+=" · "+w+" × "+h+" · "+clock(video.duration);
+    $("stage").style.maxWidth=(63*w/h)+"vh";
+    $("timeline").max=video.duration;
+    $("empty").hidden=true;
+    video.hidden=overlay.hidden=$("sample").hidden=false;
+    ready=true; enable(); detectArea();
+    $("status").textContent="Sẵn sàng trích ảnh";
+    $("counts").textContent="Kiểm tra vùng cắt trên một cảnh trong trận trước khi lưu.";
+    showTime();
+  };
+  video.onerror=()=>{
+    warn("Trình duyệt không đọc được video. Hãy thử Chrome hoặc Edge mới và tệp MP4 mã hóa H.264.");
+    if (!busy){ready=false;enable();$("status").textContent="Lỗi mở video";}
+  };
+  video.src=currentURL;
+}
+$("pick").onclick=()=>$("file").click();
+$("file").onchange=e=>{load(e.target.files[0]);e.target.value="";};
+document.ondragover=e=>{e.preventDefault();if(!busy)document.body.classList.add("dragging");};
+document.ondragleave=()=>document.body.classList.remove("dragging");
+document.ondrop=e=>{e.preventDefault();document.body.classList.remove("dragging");load(e.dataTransfer.files[0]);};
+function showTime(){
+  if(!ready)return;
+  $("time").textContent=clock(video.currentTime)+" / "+clock(video.duration);
+  $("timeline").value=video.currentTime;
+}
+video.ontimeupdate=()=>{showTime();if(ready && !busy && !video.paused)update();};
+video.onseeked=()=>{showTime();if(!busy)update();};
+video.onpause=()=>{$("play").textContent="Phát";if(!busy)update();};
+video.onplay=()=>$("play").textContent="Tạm dừng";
+$("play").onclick=()=>video.paused ? video.play().catch(()=>warn("Không phát được video.")) : video.pause();
+$("timeline").oninput=e=>{video.pause();video.currentTime=Number(e.target.value);};
+$("inPoint").onclick=()=>{$("start").value=video.currentTime.toFixed(2);estimate();};
+$("outPoint").onclick=()=>{$("end").value=video.currentTime.toFixed(2);estimate();};
+if (!window.showDirectoryPicker){
+  $("output").value="manual";
+  $("output").options[0].disabled=true;
+}
+function seek(t){
+  if(!video.seeking && video.readyState>=2 && Math.abs(video.currentTime-t)<.0001)return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const done=ok=>{
+      clearTimeout(timer);
+      video.removeEventListener("seeked",success);
+      video.removeEventListener("error",fail);
+      if(ok)resolve();else reject(Error("Không đọc được khung ở giây "+t+". Hãy thử đoạn khác hoặc đổi video sang MP4 H.264."));
+    };
+    const success=()=>done(video.readyState>=2), fail=()=>done(false);
+    const timer=setTimeout(fail,30000);
+    video.addEventListener("seeked",success);
+    video.addEventListener("error",fail);
+    video.currentTime=t;
+  });
+}
+
+// Keep bounded thumbnails per region, including color. Never read the entire video into memory.
+function fingerprint(source,r) {
+  if(tiny.width!==40 || tiny.height!==24){tiny.width=40;tiny.height=24;}
+  probe.drawImage(source,r[0],r[1],r[2]-r[0],r[3]-r[1],0,0,40,24);
+  const data=probe.getImageData(0,0,40,24).data;
+  let lo=765,hi=0;
+  for(let i=0;i<data.length;i+=4) {
+    const v=data[i]+data[i+1]+data[i+2];
+    lo=Math.min(lo,v);hi=Math.max(hi,v);
+  }
+  return hi-lo<15 ? null : data;
+}
+function near(a,b,strength){
+  let sum=0,outliers=0;
+  for(let i=0;i<a.length;i+=4){
+    const diff=Math.abs(a[i]-b[i])+Math.abs(a[i+1]-b[i+1])+Math.abs(a[i+2]-b[i+2]);
+    sum+=diff;
+    if(diff>85)outliers++;
+    if(outliers>4*strength*strength || sum>960*3*3.8*strength)return false;
+  }
+  return true;
+}
+async function encode(source,r,format){
+  const w=r[2]-r[0],h=r[3]-r[1];
+  crop.width=w; crop.height=h;
+  crop.getContext("2d").drawImage(source,r[0],r[1],w,h,0,0,w,h);
+  const blob=await new Promise(resolve=>crop.toBlob(resolve,"image/"+format,.94));
+  if(!blob)throw Error("Không mã hóa được ảnh. Hãy giảm kích thước vùng cắt.");
+  return new Uint8Array(await blob.arrayBuffer());
+}
+
+// ZIP STORE. JPEG/PNG images are already compressed. Each part has its own central directory.
+const utf8=new TextEncoder();
+const crcTable=Uint32Array.from({length:256},(_,c)=>{
+  for(let i=0;i<8;i++)c=(c&1)?0xedb88320^(c>>>1):c>>>1;
+  return c;
+});
+function crc32(data){
+  let crc=0xffffffff;
+  for(let i=0;i<data.length;i++)crc=crcTable[(crc^data[i])&255]^(crc>>>8);
+  return (crc^0xffffffff)>>>0;
+}
+function zipBytes(name,data){return 76+2*utf8.encode(name).length+data.length;}
+function zip(entries){
+  const chunks=[],central=[];
+  let offset=0,centralSize=0;
+  const now=new Date(), date=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+  const time=now.getHours()<<11|now.getMinutes()<<5|now.getSeconds()>>1;
+  for(const {name,data} of entries) {
+    const n=utf8.encode(name),head=new Uint8Array(30),h=new DataView(head.buffer);
+    h.setUint32(0,0x04034b50,true);
+    h.setUint16(4,20,true); h.setUint16(6,0x800,true);
+    h.setUint16(10,time,true);h.setUint16(12,date,true);
+    h.setUint32(14,crc32(data),true);
+    h.setUint32(18,data.length,true); h.setUint32(22,data.length,true);
+    h.setUint16(26,n.length,true);
+    const record=new Uint8Array(46),v=new DataView(record.buffer);
+    v.setUint32(0,0x02014b50,true);v.setUint16(4,20,true);
+    record.set(head.subarray(4),6); v.setUint32(42,offset,true);
+    chunks.push(head,n,data);central.push(record,n);
+    offset+=30+n.length+data.length;centralSize+=46+n.length;
+  }
+  const end=new Uint8Array(22),e=new DataView(end.buffer);
+  e.setUint32(0,0x06054b50,true);
+  e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);
+  e.setUint32(12,centralSize,true);e.setUint32(16,offset,true);
+  return new Blob([...chunks,...central,end],{type:"application/zip"});
+}
+function archive(limit,info,write){
+  let entries=[],rows=[],bytes=22,part=1,rowBytes=0;
+  const manifestName="manifest.json";
+  function header(){return JSON.stringify({...info,part}).slice(0,-1)+',"images":[';}
+  async function flush(){
+    if(!entries.length)return;
+    const data=utf8.encode(header()+rows.join(",")+"]}");
+    const blob=zip([...entries,{name:manifestName,data}]);
+    if(blob.size>limit)throw Error("Gói vượt dung lượng đã chọn.");
+    const name=info.run+"-"+String(part).padStart(3,"0")+".zip";
+    entries=[];rows=[];bytes=22;rowBytes=0;
+    await write(name,blob);
+    part++;
+  }
+  async function add(name,data,meta){
+    const row=JSON.stringify({name,...meta}), length=utf8.encode(row).length;
+    const size=zipBytes(name,data);
+    const total=()=>bytes+size+zipBytes(manifestName,utf8.encode(header()+"]}"))+
+      rowBytes+length+(rows.length?1:0);
+    if(entries.length && (total()>limit || entries.length>=8000)) await flush();
+    if(total()>limit)throw Error("Một ảnh vượt giới hạn ZIP. Chọn JPG hoặc tăng giới hạn mỗi gói.");
+    entries.push({name,data});bytes+=size;
+    rowBytes+=length+(rows.length?1:0);rows.push(row);
+  }
+  return {add,flush};
+}
+function download(name,blob){
+  const link=$("saveLink"), next=$("resume");
+  $("status").textContent="Bấm tải ZIP rồi xác nhận để tiếp tục";
+  const url=URL.createObjectURL(blob);
+  link.href=url;link.download=name;link.textContent="Tải "+name+" · "+(blob.size/1e6).toFixed(2)+" MB";
+  link.hidden=next.hidden=false;
+  next.disabled=true;link.onclick=()=>{next.disabled=false;};
+  return new Promise(resolve=>{
+    pending=()=>{
+      link.hidden=next.hidden=true;
+      link.removeAttribute("href");
+      pending=null;next.onclick=null;link.onclick=null;
+      setTimeout(()=>URL.revokeObjectURL(url),1500);
+      resolve();
+    };
+    next.onclick=()=>pending();
+    link.scrollIntoView({block:"nearest"});
+  });
+}
+async function writeZip(dir,name,blob){
+  if(dir) {
+    try{
+      const f=await dir.getFileHandle(name,{create:true});
+      const out=await f.createWritable();
+      try {await out.write(blob);await out.close();}
+      catch(e){await out.abort().catch(()=>{});throw e;}
+      return true;
+    } catch{
+      warn("Không ghi được vào thư mục. Hãy tải gói hiện tại và các gói tiếp theo bằng nút tải ZIP.");
+    }
+  }
+  await download(name,blob);
+  return false;
+}
+function runId(){
+  const date=new Date();
+  const random=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,"0")).join("");
+  return "DD-"+date.getFullYear()+pad(date.getMonth()+1)+pad(date.getDate())+"-"+random;
+}
+async function extract(trial) {
+  if(!ready || busy)return;
+  warn("");
+  const targets=boxes(), duration=video.duration;
+  const start=Number($("start").value),end=Math.min(duration,Number($("end").value||duration));
+  const step=Number($("step").value),format=$("format").value,filter=Number($("filter").value);
+  const limit=parseInt($("size").value,10)*1000000;
+  if(!targets.length){warn("Tích chọn ít nhất một vùng ảnh để lưu.");return;}
+  if(!(start>=0 && start<end) || $("start").validity.badInput || $("end").validity.badInput){
+    warn("Kiểm tra mốc đầu và cuối. Nhập số giây tính từ đầu video.");return;
+  }
+  const total=Math.min(Math.ceil((end-start)/step),trial?10:Infinity);
+  const info={run:runId(),schema:1,sourceWidth:frame.width,sourceHeight:frame.height,
+    durationSeconds:duration,startSeconds:start,endSeconds:end,stepSeconds:step,samplesPlanned:total,
+    trial,filter,rectFormat:"left, top, right (exclusive), bottom (exclusive), pixels",gameRect:area};
+  let dir=null,scanned=0,saved=0,skipped=0,parts=0,volume=0,archiveFile;
+  const history=new Map();
+  function stats(){
+    $("counts").textContent=scanned+" / "+total+" khung · "+saved+" ảnh · bỏ qua "+skipped+
+      " vùng trùng hoặc trống · "+parts+" ZIP ("+(volume/1e6).toFixed(1)+" MB)";
+    $("progress").value=scanned/total;
+  }
+  video.pause();busy=true;stopping=false;drag=null;enable();
+  $("folderLabel").textContent="";
+  $("status").textContent="Đang chuẩn bị…";
+  stats();
+  try{
+    if($("output").value==="dir"){
+      try {
+        const root=await window.showDirectoryPicker({mode:"readwrite"});
+        dir=await root.getDirectoryHandle(info.run,{create:true});
+        $("folderLabel").textContent="Nơi lưu · "+root.name+" / "+dir.name;
+      }catch(e){
+        if(e.name==="AbortError"){$("status").textContent="Đã hủy chọn thư mục";return;}
+        $("output").value="manual";
+        warn("Không thể mở thư mục. Đã chuyển sang chế độ tải từng gói ZIP.");
+      }
+    }
+    archiveFile=archive(limit,info,async(name,blob)=>{
+      $("status").textContent="Đang đóng gói "+name;
+      if(!await writeZip(dir,name,blob)) {
+        dir=null;
+        $("folderLabel").textContent="Tải từng gói ZIP · "+info.run;
+      }
+      parts++;volume+=blob.size; stats();
+    });
+    $("job").scrollIntoView({block:"nearest"});
+    for(let i=0;i<total && !stopping;i++) {
+      const t=start+i*step;
+      if(t>=end)break;
+      $("status").textContent="Đang trích ảnh · "+clock(t);
+      await seek(t);
+      if(stopping)break;
+      if(frame.width!==video.videoWidth || frame.height!==video.videoHeight)
+        throw Error("Kích thước video thay đổi. Hãy tách đoạn có cùng độ phân giải.");
+      frame.getContext("2d").drawImage(video,0,0);
+      showTime();update();
+      for(const [id,r] of targets){
+        const key=id.startsWith("card")?"cards":id;
+        if(!history.has(key))history.set(key,[]);
+        const past=history.get(key),fp=fingerprint(frame,r);
+        if(!fp || (filter && past.some(f=>near(fp,f,filter)))){skipped++;continue;}
+        const data=await encode(frame,r,format);
+        const ms=Math.round(t*1000),name=id+"/"+String(ms).padStart(10,"0")+"ms."+(format==="jpeg"?"jpg":"png");
+        await archiveFile.add(name,data,{timeMs:ms,region:id,rect:r});
+        if(filter){past.push(fp);if(past.length>24)past.shift();}
+        saved++;
+      }
+      scanned++;stats();
+    }
+    await archiveFile.flush();
+    $("status").textContent=stopping?"Đã dừng":!saved?"Không có ảnh phù hợp":trial?"Đã trích thử":"Đã hoàn tất";
+    if(!saved && !stopping)warn("Các vùng đã chọn đều trống. Kiểm tra thời điểm và vị trí cắt.");
+  }catch(e){
+    let detail=e.message;
+    if(archiveFile)try{await archiveFile.flush();}catch{detail+=" Không thể lưu gói cuối.";}
+    $("status").textContent="Không hoàn tất";
+    warn(detail+" Những gói đã lưu vẫn dùng được.");
+  }finally{
+    busy=false;stopping=false;enable();stats();update();
+  }
+}
+$("stop").onclick=()=>{
+  stopping=true;$("stop").disabled=true;
+  $("status").textContent=pending?"Tải ZIP và xác nhận để lưu phần đã trích":"Đang lưu phần đã trích…";
+};
+$("run").onclick=()=>extract(false);
+$("trial").onclick=()=>extract(true);
+window.addEventListener("beforeunload",e=>{if(busy){e.preventDefault();e.returnValue="";}});
+</script>
+</body>
+</html>

@@ -75,6 +75,22 @@ Dữ liệu lấy từ **DD Master Knowledge Base V1.2 – Full S4** của FakeC
 
 **Quyền riêng tư.** Trình duyệt gửi từng khung hình đến OAS qua địa chỉ cục bộ trên chính máy của bạn. Tính năng này không thu âm, ghi ảnh ra đĩa, gửi ảnh lên dịch vụ trực tuyến hay ghi đè trạng thái hai thẻ nhập tay. Trợ lý chỉ đưa ra gợi ý. Bạn tự thao tác trong trò chơi.
 
+<a id="trich-anh-dd"></a>
+### Trích ảnh Demon Duel từ video trên máy tính
+
+Bạn có thể dùng ngay một tệp [DD-Extractor.html](module/server/web/ui/dd/DD-Extractor.html). Trên GitHub, bấm biểu tượng mũi tên **Download raw file** ở góc trên bên phải phần mã. Mở tệp vừa tải bằng Chrome hoặc Edge. Công cụ không cần Python, không cần cài OAS và không tải video lên mạng.
+
+Nếu đã cập nhật cả dự án trên Windows, bấm đúp `trich-anh.bat` để mở bằng trình duyệt mặc định. Nếu máy chặn mở HTML trực tiếp, chạy `start-vi.bat` rồi vào **Demon Duel → Trực tiếp → [Trích ảnh từ video MP4](http://127.0.0.1:22267/ui/dd/DD-Extractor.html)**.
+
+1. Bấm **Chọn video** hoặc kéo tệp MP4 vào trang. Ưu tiên MP4 H.264. Tua đến cảnh cửa hàng hiện rõ, bấm **Bắt đầu tại đây**. Chọn **Kết thúc tại đây** nếu chỉ cần một đoạn.
+2. Nếu video có dải đen ở hai mép, bấm **Dò lại viền đen** trên cảnh sáng. Nếu công cụ cắt mất nội dung, bấm **Dùng cả khung**. Hai nút này đặt lại mọi vùng nên hãy dùng trước khi chỉnh tay.
+3. Tích vào các vùng cần lưu. Bấm tên từng vùng để xem trước rồi kéo chuột vẽ lại khung nếu lệch. Các vị trí ban đầu chỉ là ước lượng. Chọn **Lưu thêm 5 ô cửa hàng bằng nhau** khi khung cửa hàng vừa khít cả 5 thẻ. Với **Ngự hồn** hoặc **Phù chú**, chọn riêng đoạn đang mở bảng tương ứng.
+4. Bắt đầu với **2 giây**, **JPG**, lọc **Vừa** và **20 MB** mỗi ZIP. Bấm **Thử 10 khung** và chọn thư mục. Giải nén gói thử để kiểm tra chữ, hình và vị trí cắt. Nếu chữ nhỏ bị nhòe, thử PNG. Nếu thiếu thay đổi nhỏ, tắt lọc gần trùng. Các vùng gần như một màu luôn bị bỏ qua.
+5. Bấm **Trích ảnh** rồi chọn thư mục để chạy cả đoạn. Giữ trang mở. Mỗi lần chạy tạo một thư mục riêng có tên bắt đầu bằng `DD-`. Nút **Dừng và đóng gói** lưu phần đã trích. Nếu trình duyệt không cho ghi vào thư mục, chọn **Tải từng gói ZIP**, bấm liên kết tải từng gói rồi **Đã lưu, tiếp tục**.
+6. Mỗi ZIP mở riêng được. Ảnh được xếp theo vùng như `shop` (cửa hàng), `field` (trên sân), `bench` (dự bị), `card1` đến `card5` (từng ô). Tệp `manifest.json` ghi vị trí cắt theo pixel, độ phân giải và thời điểm lấy mẫu. Giới hạn dung lượng áp dụng cho từng ZIP, tổng dung lượng có thể lớn hơn video gốc.
+
+**Trước khi chia sẻ**, kiểm tra ảnh có chứa tên người chơi, tin nhắn hay thông báo riêng tư. Chỉ cần gửi một ZIP mẫu trước. Công cụ chưa gán tên thức thần và chưa tự huấn luyện bộ nhận diện.
+
 ### Chơi 8 Phân Liệt mùa 4
 
 Thẻ [8 Phân Liệt](http://127.0.0.1:22267/tool/demon-duel#8pl) tích hợp sẵn chiến thuật C02 từ DD Master Knowledge Base V1.1. Bạn có thể mở ngay mà không cần nhập tệp.

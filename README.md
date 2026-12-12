@@ -45,6 +45,8 @@ Tính năng đang thử nghiệm. OAS xử lý ảnh ngay trên máy của bạn
 
 Thẻ **8 Phân Liệt** có sẵn chiến thuật C02 mùa 4 theo DD V1.1 và hai bàn cờ tái dựng từ vòng 28 và 31. Thẻ **Bảng riêng** cho phép nhập thêm các đội hình khác từ ChatGPT.
 
+**Trích ảnh từ video MP4 trên máy tính.** Mở [DD-Extractor.html](module/server/web/ui/dd/DD-Extractor.html) trên GitHub, bấm **Download raw file** rồi mở tệp đã tải bằng Chrome hoặc Edge. Công cụ chạy độc lập, cho phép chỉnh 11 vùng cắt, lọc ảnh gần trùng và chia ZIP. Nếu đã cập nhật dự án, bạn có thể chạy `trich-anh.bat`. Xem [hướng dẫn trích ảnh](README.vi.md#trich-anh-dd).
+
 [Hướng dẫn dùng trợ lý Demon Duel](README.vi.md#demon-duel)
 
 ## Tính năng
