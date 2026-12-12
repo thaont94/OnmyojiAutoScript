@@ -18,7 +18,7 @@ Item{
         FluText{
             id: menuName
             Layout.alignment: Qt.AlignVCenter
-            text: qsTr(MainEvent.menuTitle)
+            text: translator.label(MainEvent.menuTitle, qsTranslate("FluTreeView", MainEvent.menuTitle))
             font: FluTextStyle.BodyStrong
         }
         RunStatusIcon{
@@ -30,22 +30,15 @@ Item{
         FluText{
             id:runStatusText
             Layout.alignment: Qt.AlignVCenter
-            text: "初始化"
-
-        }
-    }
-
-    onRunStatusChanged: {
-        if(root.runStatus === MainEvent.RunStatus.Empty){
-            runStatusText.text= ""
-        }else if(root.runStatus === MainEvent.RunStatus.Free){
-            runStatusText.text= "闲置"
-        }else if(root.runStatus === MainEvent.RunStatus.Run){
-            runStatusText.text= "运行中"
-        }else if(root.runStatus === MainEvent.RunStatus.Error){
-            runStatusText.text= "发生错误"
-        }else if(root.runStatus === MainEvent.RunStatus.Init){
-            runStatusText.text= "初始化"
+            text: {
+                switch (root.runStatus) {
+                case MainEvent.RunStatus.Free: return qsTr("闲置")
+                case MainEvent.RunStatus.Run: return qsTr("运行中")
+                case MainEvent.RunStatus.Error: return qsTr("发生错误")
+                case MainEvent.RunStatus.Init: return qsTr("初始化")
+                default: return ""
+                }
+            }
         }
     }
 }

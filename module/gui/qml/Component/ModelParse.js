@@ -77,8 +77,8 @@ function parseArgument(definitions, group){
         }
 
         //如果有allOf表示这个配置字段是一个枚举的, 一般枚举的就是string
-        if("allOf" in argName){
-            const ref = argName.allOf[0]["$ref"]
+        if("$ref" in argName || "allOf" in argName){
+            const ref = argName["$ref"] || argName.allOf[0]["$ref"]
             arg["title"] = parseRef(ref)
             arg["type"] = "enum"
         }
@@ -95,6 +95,9 @@ function parseArgument(definitions, group){
             console.error(arg["title"], 'have not default')
         }
 
+        if (argName.anyOf && argName.anyOf.some(option => option.type === "string")) {
+            arg["type"] = "string"
+        }
         if("type" in argName){
             arg["type"] = argName.type
         }

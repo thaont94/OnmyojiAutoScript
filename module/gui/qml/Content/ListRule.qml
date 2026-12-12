@@ -91,7 +91,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Editing rule"
+                    text: qsTr("Editing rule")
                     font: FluTextStyle.Subtitle
                 }
             }
@@ -102,7 +102,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "List name"
+                    text: qsTr("List name")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -111,7 +111,7 @@ Item {
                         right: parent.right
                         verticalCenter: parent.verticalCenter
                     }
-                    placeholderText:"itemName"
+                    placeholderText:qsTr("itemName")
                     disabled: false
                     text: ruleFile.name
                     width: 200
@@ -127,7 +127,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Roi front"
+                    text: qsTr("Roi front")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -149,7 +149,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Roi Back"
+                    text: qsTr("Roi Back")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -173,10 +173,11 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Direction"
+                    text: qsTr("Direction")
                     font: FluTextStyle.BodyStrong
                 }
                 FComboBox{
+                    translateOptions: true
                     id: direction
                     anchors{
                         right: parent.right
@@ -207,10 +208,11 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Type"
+                    text: qsTr("Type")
                     font: FluTextStyle.BodyStrong
                 }
                 FComboBox{
+                    translateOptions: true
                     id: type
                     anchors{
                         right: parent.right
@@ -241,7 +243,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Description"
+                    text: qsTr("Description")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -252,7 +254,7 @@ Item {
                     }
                     width: 200
                     text:ruleFile.description
-                    placeholderText:"input your description"
+                    placeholderText:qsTr("input your description")
                     onEditingFinished: {
                         ruleFile.description = text
                     }
@@ -277,8 +279,7 @@ Item {
         FluText{
             leftPadding: 12
             topPadding: 12
-            text: "红色的框(Roi front)表示这一个项要匹配的图片，绿色的框(Roi back)表示匹配的范围。
-在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示。但是具体的数值是更新的，可以放心的保存截图"
+            text: qsTr("红色的框(Roi front)表示这一个项要匹配的图片，绿色的框(Roi back)表示匹配的范围。\n在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示。但是具体的数值是更新的，可以放心的保存截图")
         }
         FluFilledButton{
             anchors{
@@ -288,12 +289,12 @@ Item {
                 topMargin: 10
             }
 
-            text:"Save image"
+            text:qsTr("Save image")
             onClicked: {
                 const i = ruleFile.file.lastIndexOf("/")
                 const imagepath = ruleFile.file.substring(0, i)
                 mirrorImage.save_target_image(ruleFile.currentItem.roiFront, imagepath +"/"+ruleFile.currentItem.itemName+'.png')
-                showSuccess("Save target image")
+                showSuccess(qsTr("Save target image"))
             }
         }
     }
@@ -302,7 +303,7 @@ Item {
         const item ={}
         item["itemName"] = "new"
         item["roiFront"] = "0,0,100,100"
-        showSuccess("Add new item")
+        showSuccess(qsTr("Add new item"))
         return item
     }
 
@@ -328,7 +329,7 @@ Item {
         data["list"] = list
 
         ruleFile.rule_file.write_file(ruleFile.file, JSON.stringify(data, null, "  "))
-        showSuccess("Save file")
+        showSuccess(qsTr("Save file"))
 
     }
 

@@ -30,7 +30,7 @@ Item{
             property var argumentValue: {""}
             property alias model: groupModel
             expand: true
-            headerText: qsTr(groupTitle)
+            headerText: translator.label(groupName, qsTr(groupTitle))
             width: contentScrollable.width
             contentHeight: groupGridView.height + 20
             ListModel{
@@ -68,7 +68,7 @@ Item{
             visible: true
             color: FluTheme.dark ? Window.active ?  Qt.rgba(38/255,44/255,54/255,1) : Qt.rgba(39/255,39/255,39/255,1) : Qt.rgba(251/255,251/255,253/255,1)
 
-            property alias name: taskName.text
+            property string name: model.task
             property alias nextRun: taskTime.text
             property alias enable: taskEnable.selected
 
@@ -81,7 +81,9 @@ Item{
                     top: parent.top
                     topMargin: 6
                 }
-                text: qsTr( model.task)
+                text: translator.label(model.task, qsTr(model.task))
+                width: taskEnable.x - 10
+                elide: Text.ElideRight
                 font: FluTextStyle.BodyStrong
             }
             FluText{
@@ -113,10 +115,11 @@ Item{
                 clickFunc: function click_func(){
                     selected = !selected
                     if(process_manager.gui_set_task_bool(MainEvent.scriptName, model.task, 'scheduler', 'enable', selected)){
-                        showSuccess("Enable")
+                        showSuccess(qsTr("Successful setting"))
                         return true
                     }
-                    showSuccess('Disenable')
+                    selected = !selected
+                    showError(qsTr('Failure'))
                 }
 
                 text: ''
@@ -129,9 +132,9 @@ Item{
                     rightMargin: 10
                     verticalCenter: parent.verticalCenter
                 }
-                text:"setting"
+                text:qsTr("setting")
                 onClicked: {
-                    showSuccess(name)
+                    showSuccess(taskName.text)
                     taskList.click(name)
                     taskList.parent.parent.title = model.task
                 }
@@ -196,7 +199,7 @@ Item{
             console.error('Create group item failed!')
         }
         object.groupName = groupName
-        object.groupTitle = qsTr(groupName)
+        object.groupTitle = groupName
         object.argumentValue = groupData
         for(const key in groupData){
             const item ={"task": key,

@@ -157,7 +157,7 @@ FluScrollablePage{
             Flow{
                 spacing: 5
                 Repeater{
-                    model: ["简体中文","English"]
+                    model: ["Tiếng Việt", "简体中文", "English"]
                     delegate:  FluRadioButton{
                         selected : MainEvent.language === modelData
                         text:modelData

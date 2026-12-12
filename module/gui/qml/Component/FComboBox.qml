@@ -6,6 +6,11 @@ import QtQuick.Templates as T
 
 ComboBox {
     id: control
+    property bool translateOptions: false
+    function optionLabel(value) {
+        return translateOptions ? translator.label(String(value), qsTr(String(value))) : String(value)
+    }
+    displayText: optionLabel(currentText)
     property bool disabled: false
     property color normalColor: FluTheme.dark ? Qt.rgba(62/255,62/255,62/255,1) : Qt.rgba(254/255,254/255,254/255,1)
     property color hoverColor: FluTheme.dark ? Qt.rgba(68/255,68/255,68/255,1) : Qt.rgba(251/255,251/255,251/255,1)
@@ -21,7 +26,7 @@ ComboBox {
     enabled: !disabled
     delegate: FItemDelegate{
         width: ListView.view.width
-        text: control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : model[control.textRole]) : modelData
+        text: control.textRole ? (Array.isArray(control.model) ? modelData[control.textRole] : model[control.textRole]) : control.optionLabel(modelData)
         palette.text: control.palette.text
         palette.highlightedText: control.palette.highlightedText
         font.weight: control.currentIndex === index ? Font.DemiBold : Font.Normal

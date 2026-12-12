@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="660" height="166" viewBox="0 0 660 166" fill="none">
+  <defs>
+    <linearGradient id="mist"><stop stop-color="#e4eee8"/><stop offset=".53" stop-color="#e4eee8" stop-opacity="0"/></linearGradient>
+    <path id="tree" d="M0 0l-5 11h3l-6 10h4l-7 12h9v8h4v-8h9l-7-12h4L2 11h3Z"/>
+  </defs>
+  <circle cx="456" cy="75" r="47" fill="#db7960"/>
+  <path fill="#c3d8d0" d="M0 143 128 80l30 9 82-51 34 9 28-7 68 40 32-11 33 17 29-4 46 26 82-39 68-36v133H0Z"/>
+  <path fill="#f6f7ee" opacity=".9" d="m165 83 75-45 34 9 28-7 48 28-46-15-16 10-21-7-18 9-10-9Z"/>
+  <path fill="#93b8af" d="m0 124 93-12 44-10 37 10 74-10 56-27 24 7 48 28 44-4 27 10 67-39 17-2 46-23 63 24 20-6v96H0Z"/>
+  <path d="M222 97h181m47-33h90m-59 9h82M348 115h188" stroke="#f9faf4" stroke-width="3" stroke-linecap="round" opacity=".65"/>
+  <path fill="#567e76" d="m6 115 59 7 105 11 66-7 79 9 71-8 28 4 66-4 80-24 46-21 54-19v103H0Z"/>
+  <g fill="#2f564f">
+    <path d="m244 166 129-14 62 2 54-16 24 1 51-17 42-28 54-7v79Z"/>
+    <use href="#tree" transform="translate(600 54) scale(1.45)"/><use href="#tree" transform="translate(637 14) scale(2.4)"/>
+    <use href="#tree" transform="translate(615 66) scale(1.1)"/><use href="#tree" transform="translate(582 76)"/><use href="#tree" transform="translate(561 93) scale(.8)"/>
+  </g>
+  <path d="M466 84q35 7 70 0m-63 14h56m-44-11-4 57m36-57 4 52m-20-50v9" stroke="#2f564f" stroke-width="5"/>
+  <path stroke="#3d6159" stroke-width="2" d="M349 40q6-2 10 4 4-7 11-6m-34 17q5 0 7 3 2-5 7-5m23-28q5-1 8 4 3-6 9-5"/>
+  <path fill="url(#mist)" d="M0 0h660v166H0z"/>
+</svg>

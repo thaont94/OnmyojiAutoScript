@@ -37,17 +37,17 @@ Item {
                 anchors.fill: parent
                 property int scriptState: 0  // 0是
                 FluText{
-                    text: 'Scheduler'
+                    text: qsTr('Scheduler')
                     Layout.leftMargin: 16
                     font: FluTextStyle.Subtitle
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
                 }
                 FluIconButton{
                      Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
-                    text: "Restart"
+                    text: qsTr("Restart")
                     iconSource: FluentIcons.RepeatAll
                     onClicked: {
-                        showSuccess("Restart"+" "+configName)
+                        showSuccess(qsTr("Restart")+" "+configName)
                         process_manager.restart(configName)
                         setStatus(MainEvent.RunStatus.Free)
                         textLog.text = ''
@@ -58,8 +58,8 @@ Item {
                     id: startStart
                     Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                     Layout.rightMargin: 16
-                    text: {if(overStatus.runStatus === MainEvent.RunStatus.Run){return "Stop"}
-                           else{return "Start"}}
+                    text: {if(overStatus.runStatus === MainEvent.RunStatus.Run){return qsTr("Stop")}
+                           else{return qsTr("Start")}}
                     selected: {if(overStatus.runStatus === MainEvent.RunStatus.Free){return true}
                                 else{return false}}
                     disabled: {if(overStatus.runStatus === MainEvent.RunStatus.Error ||
@@ -95,7 +95,7 @@ Item {
                 width: parent.width
                 spacing: 8
                 FluText{
-                    text: 'Running'
+                    text: qsTr('Running')
                     Layout.leftMargin: 16
                     Layout.topMargin: 6
                     font: FluTextStyle.Subtitle
@@ -131,7 +131,7 @@ Item {
 
                 }
                 width: parent.width
-                text: 'Pending'
+                text: qsTr('Pending')
                 leftPadding: 16
                 font: FluTextStyle.Subtitle
             }
@@ -195,7 +195,7 @@ Item {
 
                 }
                 width: parent.width
-                text: 'Waiting'
+                text: qsTr('Waiting')
                 leftPadding: 16
                 font: FluTextStyle.Subtitle
             }
@@ -251,7 +251,7 @@ Item {
             anchors.fill: parent
             RowLayout.alignment: Qt.AlignRight | Qt.AlignVCenter
             FluText{
-                text: 'Log'
+                text: qsTr('Log')
                 Layout.leftMargin: 16
                 font: FluTextStyle.Subtitle
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignLeft
@@ -263,14 +263,14 @@ Item {
             FluToggleButton{
                 Layout.alignment: Qt.AlignVCenter | Qt.AlignRight
                 Layout.rightMargin: 16
-                text:"Auto Scroll On"
+                text:qsTr("Auto Scroll On")
                 selected: true
                 onClicked: {
                     selected = !selected
                     if(selected){
-                        text = "Auto Scroll On"
+                        text = qsTr("Auto Scroll On")
                     }else{
-                        text = "Auto Scroll Off"
+                        text = qsTr("Auto Scroll Off")
                     }
                 }
             }

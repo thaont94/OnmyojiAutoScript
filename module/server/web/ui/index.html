@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OAS · Âm Dương Sư</title>
+  <link rel="stylesheet" href="/ui/style.css">
+  <script type="module" src="/ui/app.js"></script>
+</head>
+<body>
+  <aside id="sidebar">
+    <a class="brand" href="#Overview">
+      <svg viewBox="0 0 40 40" width="40" height="40" aria-hidden="true">
+        <circle fill="#c3503c" cx="20" cy="20" r="19"/>
+        <path d="M6 11Q20 15 34 11M9 19H31M14 13L12 30M26 13L28 30M20 14V18" stroke="white" stroke-width="2.6" fill="none"/>
+      </svg>
+      <div><strong>OAS</strong><small>Âm Dương Sư</small></div>
+    </a>
+    <label id="searchBox">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="8" cy="8" r="5.4"/><path d="m12 12 5 5"/></svg>
+      <input type="search" id="search" aria-label="Tìm nhiệm vụ" placeholder="Tìm nhiệm vụ">
+    </label>
+    <nav id="tasks" aria-label="Nhiệm vụ"></nav>
+    <a class="tool" href="/tool/annotator" target="_blank" rel="noopener">Chú thích ảnh <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></a>
+  </aside>
+  <button id="shade" aria-label="Đóng menu" hidden></button>
+  <main>
+    <header>
+      <button id="hamburger" aria-label="Mở menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+      <label for="profile">Cấu hình</label>
+      <select id="profile" aria-label="Cấu hình"></select>
+      <button id="add" title="Thêm cấu hình" aria-label="Thêm cấu hình">＋</button>
+      <span id="state" role="status">Đang kết nối</span>
+      <button class="primary" id="run" disabled>Bắt đầu</button>
+    </header>
+    <div class="content">
+      <div class="heading">
+        <div><span id="category"></span><h1 id="title">Tổng quan</h1></div>
+        <button id="reload">Làm mới</button>
+      </div>
+      <div id="notice" role="alert" hidden></div>
+      <div id="overview">
+        <section class="landscape">
+          <div><h2>Lịch chạy</h2><p id="next">Đang tải lịch…</p></div>
+          <a href="#Script">Thiết lập kịch bản →</a>
+        </section>
+        <div class="queue">
+          <section><h2>Đang chạy</h2><div id="running"></div></section>
+          <section><h2>Hàng đợi</h2><div id="pending"></div></section>
+          <section><h2>Sắp tới</h2><div id="waiting"></div></section>
+        </div>
+        <section class="logs"><h2>Nhật ký <button id="clear">Xóa hiển thị</button></h2><pre id="log"></pre></section>
+      </div>
+      <div id="settings" hidden></div>
+    </div>
+  </main>
+  <dialog id="newProfile">
+    <form id="copy">
+      <h2>Thêm cấu hình</h2>
+      <label>Tên cấu hình<input id="newName" required pattern="[a-zA-Z0-9_]{1,48}" maxlength="48" title="Dùng chữ không dấu, chữ số hoặc dấu gạch dưới"></label>
+      <label>Sao chép từ<select id="source"></select></label>
+      <p id="copyError" role="alert"></p>
+      <div><button type="button" id="cancel">Hủy</button><button id="create" class="primary">Tạo cấu hình</button></div>
+    </form>
+  </dialog>
+  <div id="saved" role="status" hidden>Đã lưu thay đổi</div>
+</body>
+</html>

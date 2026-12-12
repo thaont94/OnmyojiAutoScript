@@ -11,7 +11,7 @@ FluScrollablePage{
     spacing: 6
 
     FluText{
-        text: '消息推送测试'
+        text: qsTr('消息推送测试')
         font: FluTextStyle.Title
     }
     FluArea{
@@ -29,50 +29,52 @@ FluScrollablePage{
             width: parent.width
             property int conentWith: 300
             FluText{
-                text: '推送配置'
+                text: qsTr('推送配置')
                 font: FluTextStyle.BodyStrong
             }
             FluMultilineTextBox{
                 id: notifyConfig
                 implicitWidth: yyyyy.conentWith
-                placeholderText: 'Please input your notify config'
+                placeholderText: qsTr('Please input your notify config')
                 text: 'provider: null'
 
             }
             FluText{
-                text: '请翻阅文档[消息推送]进行填写上方的参数设置。 \n请填写下方的Title和Conent后点击发送消息测试 \n注意这并不会在当前界面有任何反馈'
+                Layout.fillWidth: true
+                wrapMode: Text.WordWrap
+                text: qsTr('请翻阅文档[消息推送]进行填写上方的参数设置。\n请填写下方的Title和Conent后点击发送消息测试\n注意这并不会在当前界面有任何反馈')
             }
             FluText{
-                text: '主题'
+                text: qsTr('主题')
                 font: FluTextStyle.BodyStrong
             }
             FluTextBox{
                 id: notifyTitle
                 implicitWidth: yyyyy.conentWith
-                placeholderText: 'Title'
-                text: 'TEST TITLE'
+                placeholderText: qsTr('Title')
+                text: qsTr('TEST TITLE')
             }
             FluText{
-                text: '内容'
+                text: qsTr('内容')
                 font: FluTextStyle.BodyStrong
             }
             FluMultilineTextBox{
                 id: notifyConent
                 implicitWidth: yyyyy.conentWith
-                placeholderText: 'Conent'
-                text: 'TEST conent'
+                placeholderText: qsTr('Conent')
+                text: qsTr('TEST conent')
             }
             FluFilledButton{
                 id: testSend
                 implicitWidth: yyyyy.conentWith
-                text: '测试发送'
+                text: qsTr('测试发送')
                 onClicked: {
                     const result = utils.test_notify(notifyConfig.text, notifyTitle.text, notifyConent.text)
                     console.debug(result)
                     if(result === "true"){
-                        showSuccess('Successful')
+                        showSuccess(qsTr('Successful'))
                     }else{
-                        showError('Failure')
+                        showError(qsTr('Failure'))
                     }
                 }
             }

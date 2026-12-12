@@ -18,7 +18,7 @@
   async function fetchWidget(name) {
     const response = await fetch(`${STATIC_PREFIX}/widget/${name}.html`, { cache: "no-cache" });
     if (!response.ok) {
-      throw new Error(`加载组件失败: ${name} (${response.status})`);
+      throw new Error(`Không tải được thành phần ${name} (${response.status})`);
     }
     return response.text();
   }
@@ -27,7 +27,7 @@
     for (const widget of widgets) {
       const mount = document.getElementById(widget.mountId);
       if (!mount) {
-        throw new Error(`缺少组件挂载点: ${widget.mountId}`);
+        throw new Error(`Thiếu vị trí hiển thị ${widget.mountId}`);
       }
       mount.innerHTML = await fetchWidget(widget.name);
     }
@@ -39,7 +39,7 @@
       script.src = path;
       script.async = false;
       script.onload = () => resolve();
-      script.onerror = () => reject(new Error(`脚本加载失败: ${path}`));
+      script.onerror = () => reject(new Error(`Không tải được mã ${path}`));
       document.body.appendChild(script);
     });
   }
@@ -68,7 +68,7 @@
     console.error(error);
     const mount = document.createElement("pre");
     mount.className = "small-output";
-    mount.textContent = `页面初始化失败: ${error.message || String(error)}`;
+    mount.textContent = `Không khởi tạo được trang. ${error.message || String(error)}`;
     document.body.appendChild(mount);
   }
 

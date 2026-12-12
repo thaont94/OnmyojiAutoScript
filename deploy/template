@@ -127,11 +127,12 @@ Deploy:
     # [In most cases] Default to 22267
     WebuiPort: 22267
     # Language to use on web ui
+    # 'vi-VN' for Vietnamese
     # 'zh-CN' for Chinese simplified
     # 'en-US' for English
     # 'ja-JP' for Japanese
     # 'zh-TW' for Chinese traditional
-    Language: zh-CN
+    Language: vi-VN
     # Theme of web ui
     # 'default' for light theme
     # 'dark' for dark theme

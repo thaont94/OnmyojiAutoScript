@@ -1,0 +1,880 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="vi_VN">
+    <context>
+        <name>FComboBox</name>
+        <message>
+            <source>Device Image</source>
+            <translation>Màn hình thiết bị</translation>
+        </message>
+        <message>
+            <source>Local Image</source>
+            <translation>Ảnh trên máy</translation>
+        </message>
+        <message>
+            <source>None</source>
+            <translation>Không</translation>
+        </message>
+        <message>
+            <source>Same Size</source>
+            <translation>Cùng kích thước</translation>
+        </message>
+        <message>
+            <source>Include</source>
+            <translation>Bao quanh</translation>
+        </message>
+        <message>
+            <source>Template matching</source>
+            <translation>So khớp mẫu</translation>
+        </message>
+        <message>
+            <source>Single</source>
+            <translation>Một dòng</translation>
+        </message>
+        <message>
+            <source>Full</source>
+            <translation>Toàn vùng</translation>
+        </message>
+        <message>
+            <source>Digit</source>
+            <translation>Chữ số</translation>
+        </message>
+        <message>
+            <source>DigitCounter</source>
+            <translation>Bộ đếm</translation>
+        </message>
+        <message>
+            <source>Duration</source>
+            <translation>Thời lượng</translation>
+        </message>
+        <message>
+            <source>Default</source>
+            <translation>Mặc định</translation>
+        </message>
+        <message>
+            <source>vertical</source>
+            <translation>Dọc</translation>
+        </message>
+        <message>
+            <source>horizontal</source>
+            <translation>Ngang</translation>
+        </message>
+        <message>
+            <source>image</source>
+            <translation>Hình ảnh</translation>
+        </message>
+        <message>
+            <source>ocr</source>
+            <translation>Nhận dạng chữ</translation>
+        </message>
+        <message>
+            <source>defalut</source>
+            <translation>Mặc định</translation>
+        </message>
+        <message>
+            <source>vector</source>
+            <translation>Theo véc-tơ</translation>
+        </message>
+    </context>
+    <context>
+        <name>Add</name>
+        <message>
+            <source>Add new config</source>
+            <translation>Thêm cấu hình</translation>
+        </message>
+        <message>
+            <source>New name</source>
+            <translation>Tên cấu hình mới</translation>
+        </message>
+        <message>
+            <source>推荐:oas+number</source>
+            <translation>Ví dụ oas2</translation>
+        </message>
+        <message>
+            <source>Copy from existing config</source>
+            <translation>Sao chép từ</translation>
+        </message>
+        <message>
+            <source>取消</source>
+            <translation>Hủy</translation>
+        </message>
+        <message>
+            <source>取消创建</source>
+            <translation>Đã hủy tạo cấu hình</translation>
+        </message>
+        <message>
+            <source>确定</source>
+            <translation>Xác nhận</translation>
+        </message>
+        <message>
+            <source>已创建</source>
+            <translation>Đã tạo cấu hình</translation>
+        </message>
+    </context>
+    <context>
+        <name>Args</name>
+        <message>
+            <source>Setting</source>
+            <translation>Cài đặt</translation>
+        </message>
+        <message>
+            <source>Successful setting</source>
+            <translation>Đã lưu thiết lập</translation>
+        </message>
+    </context>
+    <context>
+        <name>MirrorImage</name>
+        <message>
+            <source>Screen Settings</source>
+            <translation>Cài đặt màn hình</translation>
+        </message>
+        <message>
+            <source>Image Source</source>
+            <translation>Nguồn ảnh</translation>
+        </message>
+        <message>
+            <source>Local Image Name</source>
+            <translation>Tên ảnh trên máy</translation>
+        </message>
+        <message>
+            <source>select your image</source>
+            <translation>Chọn ảnh</translation>
+        </message>
+        <message>
+            <source>ROI Model</source>
+            <translation>Chế độ vùng chọn</translation>
+        </message>
+        <message>
+            <source>Frame Rate</source>
+            <translation>Tốc độ khung hình</translation>
+        </message>
+        <message>
+            <source>python+qml 就别想着高帧率了，而且是以截图方式而不是视频流</source>
+            <translation>Tốc độ bị giới hạn vì màn hình được cập nhật bằng ảnh chụp.</translation>
+        </message>
+    </context>
+    <context>
+        <name>Notity</name>
+        <message>
+            <source>全新GUI</source>
+            <translation>Giao diện OASX</translation>
+        </message>
+        <message>
+            <source>我们打算在2024.1.1全面切换新到GUI： OASX</source>
+            <translation>OASX là ứng dụng giao diện riêng của OAS.</translation>
+        </message>
+        <message>
+            <source>了解</source>
+            <translation>Đã hiểu</translation>
+        </message>
+        <message>
+            <source>详情</source>
+            <translation>Chi tiết</translation>
+        </message>
+    </context>
+    <context>
+        <name>OverStatus</name>
+        <message>
+            <source>闲置</source>
+            <translation>Đang nghỉ</translation>
+        </message>
+        <message>
+            <source>运行中</source>
+            <translation>Đang chạy</translation>
+        </message>
+        <message>
+            <source>发生错误</source>
+            <translation>Có lỗi</translation>
+        </message>
+        <message>
+            <source>初始化</source>
+            <translation>Đang khởi tạo</translation>
+        </message>
+    </context>
+    <context>
+        <name>Overview</name>
+        <message>
+            <source>Scheduler</source>
+            <translation>Lịch chạy</translation>
+        </message>
+        <message>
+            <source>Restart</source>
+            <translation>Chạy lại</translation>
+        </message>
+        <message>
+            <source>Stop</source>
+            <translation>Dừng</translation>
+        </message>
+        <message>
+            <source>Start</source>
+            <translation>Bắt đầu</translation>
+        </message>
+        <message>
+            <source>Running</source>
+            <translation>Đang chạy</translation>
+        </message>
+        <message>
+            <source>Pending</source>
+            <translation>Trong hàng đợi</translation>
+        </message>
+        <message>
+            <source>Waiting</source>
+            <translation>Sắp tới</translation>
+        </message>
+        <message>
+            <source>Log</source>
+            <translation>Nhật ký</translation>
+        </message>
+        <message>
+            <source>Auto Scroll On</source>
+            <translation>Tự cuộn</translation>
+        </message>
+        <message>
+            <source>Auto Scroll Off</source>
+            <translation>Dừng tự cuộn</translation>
+        </message>
+    </context>
+    <context>
+        <name>RuleFile</name>
+        <message>
+            <source>Select rule</source>
+            <translation>Chọn quy tắc</translation>
+        </message>
+        <message>
+            <source>Folder</source>
+            <translation>Thư mục</translation>
+        </message>
+        <message>
+            <source>Select folder</source>
+            <translation>Chọn thư mục</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>Tệp</translation>
+        </message>
+        <message>
+            <source>Select file</source>
+            <translation>Chọn tệp</translation>
+        </message>
+        <message>
+            <source>select your json file</source>
+            <translation>Chọn tệp JSON</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Tạo mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+        <message>
+            <source>item name</source>
+            <translation>Tên mục</translation>
+        </message>
+    </context>
+    <context>
+        <name>RuleFile2</name>
+        <message>
+            <source>Select rule</source>
+            <translation>Chọn quy tắc</translation>
+        </message>
+        <message>
+            <source>Folder</source>
+            <translation>Thư mục</translation>
+        </message>
+        <message>
+            <source>Select folder</source>
+            <translation>Chọn thư mục</translation>
+        </message>
+        <message>
+            <source>File</source>
+            <translation>Tệp</translation>
+        </message>
+        <message>
+            <source>Select file</source>
+            <translation>Chọn tệp</translation>
+        </message>
+        <message>
+            <source>select your json file</source>
+            <translation>Chọn tệp JSON</translation>
+        </message>
+        <message>
+            <source>New</source>
+            <translation>Tạo mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+        <message>
+            <source>item name</source>
+            <translation>Tên mục</translation>
+        </message>
+    </context>
+    <context>
+        <name>Taskmini</name>
+        <message>
+            <source>setting</source>
+            <translation>Cài đặt</translation>
+        </message>
+    </context>
+    <context>
+        <name>ClickRule</name>
+        <message>
+            <source>Editing rule</source>
+            <translation>Chỉnh sửa quy tắc</translation>
+        </message>
+        <message>
+            <source>Item name</source>
+            <translation>Tên mục</translation>
+        </message>
+        <message>
+            <source>单行输入框</source>
+            <translation>Nhập tên</translation>
+        </message>
+        <message>
+            <source>Image name</source>
+            <translation>Tên ảnh</translation>
+        </message>
+        <message>
+            <source>Save image name</source>
+            <translation>Tên ảnh cần lưu</translation>
+        </message>
+        <message>
+            <source>Roi front</source>
+            <translation>Vùng chính</translation>
+        </message>
+        <message>
+            <source>Roi Back</source>
+            <translation>Vùng phụ</translation>
+        </message>
+        <message>
+            <source>Find method</source>
+            <translation>Cách tìm ảnh</translation>
+        </message>
+        <message>
+            <source>Threshod</source>
+            <translation>Ngưỡng</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Mô tả</translation>
+        </message>
+        <message>
+            <source>input your description</source>
+            <translation>Nhập mô tả</translation>
+        </message>
+        <message>
+            <source>红色的框(Roi front)表示这一个项点击的默认范围，绿色的框(Roi back)表示备用的范围。
+在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示，但是具体的数值是更新的。
+投屏的设置最上边点击即可</source>
+            <translation>Khung đỏ là vùng chạm chính, khung xanh là vùng dự phòng. Tọa độ được lưu ngay và hiển thị khi chuyển cửa sổ.</translation>
+        </message>
+        <message>
+            <source>Add new item</source>
+            <translation>Đã thêm mục mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+    </context>
+    <context>
+        <name>ImageRule</name>
+        <message>
+            <source>Editing rule</source>
+            <translation>Chỉnh sửa quy tắc</translation>
+        </message>
+        <message>
+            <source>Item name</source>
+            <translation>Tên mục</translation>
+        </message>
+        <message>
+            <source>单行输入框</source>
+            <translation>Nhập tên</translation>
+        </message>
+        <message>
+            <source>Image name</source>
+            <translation>Tên ảnh</translation>
+        </message>
+        <message>
+            <source>Save image name</source>
+            <translation>Tên ảnh cần lưu</translation>
+        </message>
+        <message>
+            <source>Roi front</source>
+            <translation>Vùng chính</translation>
+        </message>
+        <message>
+            <source>Roi Back</source>
+            <translation>Vùng phụ</translation>
+        </message>
+        <message>
+            <source>Find method</source>
+            <translation>Cách tìm ảnh</translation>
+        </message>
+        <message>
+            <source>Threshod</source>
+            <translation>Ngưỡng</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Mô tả</translation>
+        </message>
+        <message>
+            <source>input your description</source>
+            <translation>Nhập mô tả</translation>
+        </message>
+        <message>
+            <source>红色的框(Roi front)表示这一个项要匹配的图片，绿色的框(Roi back)表示匹配的范围。
+在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示。但是具体的数值是更新的，可以放心的保存截图</source>
+            <translation>Khung đỏ chứa ảnh mẫu, khung xanh là vùng tìm kiếm. Tọa độ được lưu ngay và hiển thị khi chuyển cửa sổ.</translation>
+        </message>
+        <message>
+            <source>Save image</source>
+            <translation>Lưu ảnh</translation>
+        </message>
+        <message>
+            <source>Save target image</source>
+            <translation>Đã lưu ảnh mẫu</translation>
+        </message>
+        <message>
+            <source>Add new item</source>
+            <translation>Đã thêm mục mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+    </context>
+    <context>
+        <name>ListRule</name>
+        <message>
+            <source>Editing rule</source>
+            <translation>Chỉnh sửa quy tắc</translation>
+        </message>
+        <message>
+            <source>List name</source>
+            <translation>Tên danh sách</translation>
+        </message>
+        <message>
+            <source>itemName</source>
+            <translation>Tên mục</translation>
+        </message>
+        <message>
+            <source>Roi front</source>
+            <translation>Vùng chính</translation>
+        </message>
+        <message>
+            <source>Roi Back</source>
+            <translation>Vùng phụ</translation>
+        </message>
+        <message>
+            <source>Direction</source>
+            <translation>Hướng</translation>
+        </message>
+        <message>
+            <source>Type</source>
+            <translation>Loại</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Mô tả</translation>
+        </message>
+        <message>
+            <source>input your description</source>
+            <translation>Nhập mô tả</translation>
+        </message>
+        <message>
+            <source>红色的框(Roi front)表示这一个项要匹配的图片，绿色的框(Roi back)表示匹配的范围。
+在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示。但是具体的数值是更新的，可以放心的保存截图</source>
+            <translation>Khung đỏ chứa ảnh mẫu, khung xanh là vùng tìm kiếm. Tọa độ được lưu ngay và hiển thị khi chuyển cửa sổ.</translation>
+        </message>
+        <message>
+            <source>Save image</source>
+            <translation>Lưu ảnh</translation>
+        </message>
+        <message>
+            <source>Save target image</source>
+            <translation>Đã lưu ảnh mẫu</translation>
+        </message>
+        <message>
+            <source>Add new item</source>
+            <translation>Đã thêm mục mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+    </context>
+    <context>
+        <name>LongClickRule</name>
+        <message>
+            <source>Editing rule</source>
+            <translation>Chỉnh sửa quy tắc</translation>
+        </message>
+        <message>
+            <source>Item name</source>
+            <translation>Tên mục</translation>
+        </message>
+        <message>
+            <source>单行输入框</source>
+            <translation>Nhập tên</translation>
+        </message>
+        <message>
+            <source>Roi front</source>
+            <translation>Vùng chính</translation>
+        </message>
+        <message>
+            <source>Roi Back</source>
+            <translation>Vùng phụ</translation>
+        </message>
+        <message>
+            <source>Duration</source>
+            <translation>Thời lượng</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Mô tả</translation>
+        </message>
+        <message>
+            <source>input your description</source>
+            <translation>Nhập mô tả</translation>
+        </message>
+        <message>
+            <source>红色的框(Roi front)表示这一个项点击的默认范围，绿色的框(Roi back)表示备用的范围。
+在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示，但是具体的数值是更新的。
+投屏的设置最上边点击即可</source>
+            <translation>Khung đỏ là vùng chạm chính, khung xanh là vùng dự phòng. Tọa độ được lưu ngay và hiển thị khi chuyển cửa sổ.</translation>
+        </message>
+        <message>
+            <source>Add new item</source>
+            <translation>Đã thêm mục mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+    </context>
+    <context>
+        <name>NotifyTest</name>
+        <message>
+            <source>消息推送测试</source>
+            <translation>Thử gửi thông báo</translation>
+        </message>
+        <message>
+            <source>推送配置</source>
+            <translation>Cấu hình thông báo</translation>
+        </message>
+        <message>
+            <source>Please input your notify config</source>
+            <translation>Nhập cấu hình thông báo</translation>
+        </message>
+        <message>
+            <source>请翻阅文档[消息推送]进行填写上方的参数设置。
+请填写下方的Title和Conent后点击发送消息测试
+注意这并不会在当前界面有任何反馈</source>
+            <translation>Xem hướng dẫn thông báo để điền cấu hình. Nhập tiêu đề, nội dung và bấm Gửi thử.</translation>
+        </message>
+        <message>
+            <source>主题</source>
+            <translation>Tiêu đề</translation>
+        </message>
+        <message>
+            <source>Title</source>
+            <translation>Tiêu đề</translation>
+        </message>
+        <message>
+            <source>TEST TITLE</source>
+            <translation>Thông báo thử</translation>
+        </message>
+        <message>
+            <source>内容</source>
+            <translation>Nội dung</translation>
+        </message>
+        <message>
+            <source>Conent</source>
+            <translation>Nội dung</translation>
+        </message>
+        <message>
+            <source>TEST conent</source>
+            <translation>Nội dung thử nghiệm</translation>
+        </message>
+        <message>
+            <source>测试发送</source>
+            <translation>Gửi thử</translation>
+        </message>
+        <message>
+            <source>Successful</source>
+            <translation>Đã gửi</translation>
+        </message>
+        <message>
+            <source>Failure</source>
+            <translation>Thao tác thất bại</translation>
+        </message>
+    </context>
+    <context>
+        <name>OcrRule</name>
+        <message>
+            <source>Editing rule</source>
+            <translation>Chỉnh sửa quy tắc</translation>
+        </message>
+        <message>
+            <source>Item name</source>
+            <translation>Tên mục</translation>
+        </message>
+        <message>
+            <source>单行输入框</source>
+            <translation>Nhập tên</translation>
+        </message>
+        <message>
+            <source>Roi front</source>
+            <translation>Vùng chính</translation>
+        </message>
+        <message>
+            <source>Roi Back</source>
+            <translation>Vùng phụ</translation>
+        </message>
+        <message>
+            <source>Mode</source>
+            <translation>Chế độ</translation>
+        </message>
+        <message>
+            <source>Method</source>
+            <translation>Phương pháp</translation>
+        </message>
+        <message>
+            <source>Keyword</source>
+            <translation>Từ khóa</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Mô tả</translation>
+        </message>
+        <message>
+            <source>input your description</source>
+            <translation>Nhập mô tả</translation>
+        </message>
+        <message>
+            <source>红色的框(Roi front = roi)表示这一个项OCR识别的默认范围，绿色的框(Roi Back = area)表示如果识别到会点击的的范围。
+在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示，但是具体的数值是更新的。
+投屏的设置最上边点击即可</source>
+            <translation>Khung đỏ là vùng đọc chữ, khung xanh là vùng chạm khi nhận ra chữ. Tọa độ được lưu ngay và hiển thị khi chuyển cửa sổ.</translation>
+        </message>
+        <message>
+            <source>Add new item</source>
+            <translation>Đã thêm mục mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+    </context>
+    <context>
+        <name>SwipeRule</name>
+        <message>
+            <source>Editing rule</source>
+            <translation>Chỉnh sửa quy tắc</translation>
+        </message>
+        <message>
+            <source>Item name</source>
+            <translation>Tên mục</translation>
+        </message>
+        <message>
+            <source>单行输入框</source>
+            <translation>Nhập tên</translation>
+        </message>
+        <message>
+            <source>Roi front</source>
+            <translation>Vùng chính</translation>
+        </message>
+        <message>
+            <source>Roi Back</source>
+            <translation>Vùng phụ</translation>
+        </message>
+        <message>
+            <source>Duration</source>
+            <translation>Thời lượng</translation>
+        </message>
+        <message>
+            <source>Description</source>
+            <translation>Mô tả</translation>
+        </message>
+        <message>
+            <source>input your description</source>
+            <translation>Nhập mô tả</translation>
+        </message>
+        <message>
+            <source>红色的框(Roi front)表示滑动的起始范围，绿色的框(Roi back)表示滑动的停止范围。
+在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示，但是具体的数值是更新的。
+投屏的设置最上边点击即可</source>
+            <translation>Khung đỏ là điểm bắt đầu vuốt, khung xanh là điểm kết thúc. Tọa độ được lưu ngay và hiển thị khi chuyển cửa sổ.</translation>
+        </message>
+        <message>
+            <source>Add new item</source>
+            <translation>Đã thêm mục mới</translation>
+        </message>
+        <message>
+            <source>Save file</source>
+            <translation>Lưu tệp</translation>
+        </message>
+    </context>
+    <context>
+        <name>TaskList</name>
+        <message>
+            <source>Successful setting</source>
+            <translation>Đã lưu thiết lập</translation>
+        </message>
+        <message>
+            <source>Failure</source>
+            <translation>Thao tác thất bại</translation>
+        </message>
+        <message>
+            <source>setting</source>
+            <translation>Cài đặt</translation>
+        </message>
+    </context>
+    <context>
+        <name>ItemsFooter</name>
+        <message>
+            <source>add</source>
+            <translation>Thêm cấu hình</translation>
+        </message>
+        <message>
+            <source>about</source>
+            <translation>Giới thiệu</translation>
+        </message>
+        <message>
+            <source>settings</source>
+            <translation>Cài đặt</translation>
+        </message>
+    </context>
+    <context>
+        <name>ItemsOriginal</name>
+        <message>
+            <source>home</source>
+            <translation>Trang chủ</translation>
+        </message>
+    </context>
+    <context>
+        <name>MainWindow</name>
+        <message>
+            <source>退出</source>
+            <translation>Thoát</translation>
+        </message>
+    </context>
+    <context>
+        <name>Home</name>
+        <message>
+            <source>OAS是一款致力于全自动化的阴阳师脚本</source>
+            <translation>OAS · Tự động hóa Âm Dương Sư</translation>
+        </message>
+        <message>
+            <source>OAS 是一款免费开源软件，如果你在任何渠道付费购买了OAS，请退款。</source>
+            <translation>OAS là phần mềm mã nguồn mở miễn phí. Nếu bạn đã trả tiền mua OAS, hãy yêu cầu hoàn tiền.</translation>
+        </message>
+        <message>
+            <source>OAS 的项目地址 https://github.com/runhey/OnmyojiAutoScript</source>
+            <translation>Mã nguồn OAS  https://github.com/nearaura/OnmyojiAutoScript</translation>
+        </message>
+        <message>
+            <source>OAS 是基于 Alas 的架构上开发，Alas 是碧蓝航线的自动化脚本</source>
+            <translation>OAS được phát triển dựa trên kiến trúc của Alas, công cụ tự động hóa Azur Lane.</translation>
+        </message>
+        <message>
+            <source>Alas 的项目地址 https://github.com/LmeSzinc/AzurLaneAutoScript</source>
+            <translation>Mã nguồn Alas  https://github.com/LmeSzinc/AzurLaneAutoScript</translation>
+        </message>
+        <message>
+            <source>SRC: 星铁速溶茶，崩坏：星穹铁道脚本，基于下一代Alas框架</source>
+            <translation>SRC là công cụ cho Honkai: Star Rail, phát triển trên thế hệ tiếp theo của Alas.</translation>
+        </message>
+        <message>
+            <source>SRC 的项目地址 https://github.com/LmeSzinc/StarRailCopilot</source>
+            <translation>Mã nguồn SRC  https://github.com/LmeSzinc/StarRailCopilot</translation>
+        </message>
+    </context>
+    <context>
+        <name>O_Settings</name>
+        <message>
+            <source>Dark Mode</source>
+            <translation>Giao diện</translation>
+        </message>
+        <message>
+            <source>System</source>
+            <translation>Theo hệ thống</translation>
+        </message>
+        <message>
+            <source>Light</source>
+            <translation>Sáng</translation>
+        </message>
+        <message>
+            <source>Dark</source>
+            <translation>Tối</translation>
+        </message>
+        <message>
+            <source>navigation_view_display_mode</source>
+            <translation>Thanh điều hướng</translation>
+        </message>
+        <message>
+            <source>Open</source>
+            <translation>Mở rộng</translation>
+        </message>
+        <message>
+            <source>Compact</source>
+            <translation>Thu gọn</translation>
+        </message>
+        <message>
+            <source>Minimal</source>
+            <translation>Tối giản</translation>
+        </message>
+        <message>
+            <source>Auto</source>
+            <translation>Tự động</translation>
+        </message>
+        <message>
+            <source>Theme color</source>
+            <translation>Màu chủ đạo</translation>
+        </message>
+        <message>
+            <source>Native text rendering</source>
+            <translation>Dùng phông chữ hệ thống</translation>
+        </message>
+        <message>
+            <source>Locale</source>
+            <translation>Ngôn ngữ</translation>
+        </message>
+        <message>
+            <source>Dpi Strategy</source>
+            <translation>Tỉ lệ hiển thị (DPI)</translation>
+        </message>
+        <message>
+            <source>default</source>
+            <translation>Mặc định</translation>
+        </message>
+        <message>
+            <source>floor</source>
+            <translation>Làm tròn xuống</translation>
+        </message>
+        <message>
+            <source>ceil</source>
+            <translation>Làm tròn lên</translation>
+        </message>
+        <message>
+            <source>round</source>
+            <translation>Làm tròn gần nhất</translation>
+        </message>
+        <message>
+            <source>round_prefer_floor</source>
+            <translation>Ưu tiên làm tròn xuống</translation>
+        </message>
+    </context>
+    <context>
+        <name>Update</name>
+        <message>
+            <source>显示github的更新信息</source>
+            <translation>Thông tin cập nhật từ GitHub</translation>
+        </message>
+    </context>
+</TS>

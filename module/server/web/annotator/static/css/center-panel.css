@@ -5,7 +5,8 @@
   gap: 0;
   padding: 8px;
   align-items: stretch;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
 }
 
 #leftWindowMount,
@@ -22,7 +23,7 @@
 
 #centerPanelMount {
   flex: 1 1 auto;
-  min-width: 0;
+  min-width: 370px;
 }
 
 #leftWindowMount > .tool-window,
@@ -49,7 +50,7 @@
 
 .center-panel {
   flex: 1 1 auto;
-  min-width: 620px;
+  min-width: 0;
   margin: 0 4px;
   display: flex;
   flex-direction: column;
@@ -265,12 +266,6 @@ html[data-theme="light"] .roi .tag {
   flex: 1;
   color: var(--text-main);
   background: var(--bg-output);
-}
-
-@media (max-width: 1800px) {
-  .center-panel {
-    min-width: 520px;
-  }
 }
 
 @media (max-height: 900px) {

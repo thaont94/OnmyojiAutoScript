@@ -2,6 +2,8 @@
 
 # OnmyojiAutoScript
 
+**[Tiếng Việt · Hướng dẫn cài đặt và mở bảng điều khiển](README.vi.md)**
+
 <br>
 
 <div>

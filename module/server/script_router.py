@@ -2,7 +2,7 @@
 # @author runhey
 # github https://github.com/runhey
 import asyncio
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi import WebSocket, WebSocketDisconnect
 from datetime import datetime
@@ -122,7 +122,13 @@ async def script_task(script_name: str, task: str):
     return mm.config_cache(script_name).model.script_task(task)
 
 @script_app.put('/{script_name}/{task}/{group}/{argument}/value')
-async def script_task(script_name: str, task: str, group: str, argument: str, types: str, value):
+async def set_task_value(script_name: str, task: str, group: str, argument: str, types: str,
+                         value: str | None = None, payload: str | None = Body(None, embed=True)):
+    # Keep query-string clients compatible. The web UI sends values in the body.
+    if payload is not None:
+        value = payload
+    if value is None:
+        raise HTTPException(status_code=422, detail="Missing value")
     try:
         match types:
             case 'integer':
@@ -142,9 +148,9 @@ async def script_task(script_name: str, task: str, group: str, argument: str, ty
             case 'date_time':
                 value = datetime.strptime(value, '%Y-%m-%d %H:%M:%S')
             case 'time_delta':
-                # strptime 是个好东西，但是不能解析00的天数
-                day = int(value[1])
-                date_time = datetime.strptime(value[3:], '%H:%M:%S')
+                days, clock = value.split()
+                day = int(days)
+                date_time = datetime.strptime(clock, '%H:%M:%S')
                 value = TimeDelta(days=day, hours=date_time.hour, minutes=date_time.minute, seconds=date_time.second)
             case 'time':
                 value = datetime.strptime(value, '%H:%M:%S').time()
@@ -201,6 +207,15 @@ async def script_task_log(script_name: str):
 
 # -------------------------------------- websocket --------------------------------------
 
+def _schedule_for_ui(script_name: str) -> dict:
+    # A new profile can have no enabled tasks. Keep its WebSocket connected.
+    config = mm.config_cache(script_name)
+    config.update_scheduler()
+    if config.pending_task:
+        config.task = config.pending_task[0]
+    return config.get_schedule_data()
+
+
 @script_app.websocket("/ws/{script_name}")
 async def websocket_endpoint(websocket: WebSocket, script_name: str):
     if script_name not in mm.script_process:
@@ -210,9 +225,7 @@ async def websocket_endpoint(websocket: WebSocket, script_name: str):
 
     try:
         await script_process.send_json(websocket, {"state": script_process.state})
-        config = mm.config_cache(script_name)
-        config.get_next()
-        await script_process.send_json(websocket, {"schedule": config.get_schedule_data()})
+        await script_process.send_json(websocket, {"schedule": _schedule_for_ui(script_name)})
 
         while True:
             # 初次进入，广播state schedule
@@ -220,9 +233,7 @@ async def websocket_endpoint(websocket: WebSocket, script_name: str):
             if data == 'get_state':
                 await script_process.broadcast_state({"state": script_process.state})
             elif data == 'get_schedule':
-                config = mm.config_cache(script_name)
-                config.get_next()
-                await script_process.broadcast_state({"schedule": config.get_schedule_data()})
+                await script_process.broadcast_state({"schedule": _schedule_for_ui(script_name)})
             elif data == 'start':
                 await script_process.start()
             elif data == 'stop':

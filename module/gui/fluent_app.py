@@ -1,16 +1,15 @@
 # This Python file uses the following encoding: utf-8
 # @author runhey
 # github https://github.com/runhey
+import json
 import sys
 import os
 
 from PySide6.QtGui import QGuiApplication, QIcon
 from PySide6.QtQml import QQmlApplicationEngine, qmlRegisterType
-from PySide6.QtCore import Qt, QObject, QTranslator, QLocale, Slot
+from PySide6.QtCore import Qt, QObject, QTranslator, Slot
 from pathlib import Path
 
-from module.gui.utils import get_work_path
-from module.gui.Bridge import bridge
 from module.logger import logger
 
 # import module.gui.qml_rcc
@@ -47,7 +46,7 @@ class FluentApp():
 
     @classmethod
     def run(cls):
-        FluentApp.engine.load(os.fspath(Path(get_work_path() / 'module' / 'gui' / 'qml' / 'app.qml')))
+        FluentApp.engine.load(os.fspath(Path(__file__).resolve().parent / 'qml' / 'app.qml'))
         if not FluentApp.engine.rootObjects():
             sys.exit(-1)
         sys.exit(FluentApp.app.exec())
@@ -80,31 +79,35 @@ class Translator(QObject):
         super(Translator, self).__init__()
         self._engine = engine
         self._app = app
-        self.path_en_US = str((Path.cwd() / "module" / "config" / "i18n" / "en_US.qm").resolve())
-        self.path_zh_CN = str((Path.cwd() / "module" / "config" / "i18n" / "zh_CN.qm").resolve())
-
-        self.translator = QTranslator()
+        self.translator = None
+        self.labels = {}
 
     @Slot(str)
     def set_language(self, language: str) -> None:
-        """
-        设置语言
-        :param language:
-        :return:
-        """
-        if language == "简体中文":
-            if not self.translator.load(self.path_zh_CN):
-                logger.error("load language 简体中文 failed!")
-            QGuiApplication.installTranslator(self.translator)
-            self._engine.retranslate()
+        locales = {"Tiếng Việt": "vi_VN", "简体中文": "zh_CN", "English": "en_US"}
+        locale = locales.get(language, "vi_VN")
+        root = Path(__file__).resolve().parents[2]
+        catalog = root / "module" / "config" / "i18n" / f"{locale}.qm"
+        translator = QTranslator()
+        if not translator.load(str(catalog)):
+            logger.error(f"Cannot load {catalog}")
             return
 
-        if language == "English":
-            if not self.translator.load(self.path_en_US):
-                logger.error("load language English failed!")
-            QGuiApplication.installTranslator(self.translator)
-            self._engine.retranslate()
-            return
+        self.labels = {}
+        if locale == "vi_VN":
+            with (root / "assets" / "i18n" / "vi-VN.json").open(encoding="utf-8") as f:
+                self.labels = json.load(f)
+        if self.translator is not None:
+            self._app.removeTranslator(self.translator)
+        self.translator = translator
+        self._app.installTranslator(translator)
+        self._engine.retranslate()
+
+    @Slot(str, str, result=str)
+    def label(self, key: str, fallback: str) -> str:
+        """Translate dynamic schema keys without changing their stored values."""
+        return self.labels.get(key, fallback)
+
 
 class DpiScale(QObject):
     def __init__(self) -> None:

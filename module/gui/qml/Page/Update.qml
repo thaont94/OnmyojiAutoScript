@@ -4,6 +4,6 @@ import FluentUI
 FluScrollablePage{
 
     FluText{
-        text: '显示github的更新信息'
+        text: qsTr('显示github的更新信息')
     }
 }

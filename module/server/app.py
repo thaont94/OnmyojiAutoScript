@@ -7,7 +7,7 @@ from contextlib import asynccontextmanager
 
 import argparse
 from starlette import status
-from starlette.responses import JSONResponse
+from starlette.responses import FileResponse, JSONResponse
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -64,6 +64,15 @@ class NoCacheStaticFiles(StaticFiles):
 
 if annotator_static_dir.exists():
     app.mount("/tool/annotator/static", NoCacheStaticFiles(directory=str(annotator_static_dir)), name="annotator_static")
+
+
+ui_dir = Path(__file__).resolve().parent / "web" / "ui"
+app.mount("/ui", NoCacheStaticFiles(directory=ui_dir), name="ui")
+
+
+@app.get("/", include_in_schema=False)
+async def dashboard():
+    return FileResponse(ui_dir / "index.html", headers={"Cache-Control": "no-cache"})
 
 
 async def on_startup():

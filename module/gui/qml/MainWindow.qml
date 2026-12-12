@@ -39,7 +39,7 @@ FluWindow {
         tooltip: "oas"
         menu: Menu {
             MenuItem {
-                text: "退出"
+                text: qsTr("退出")
                 onTriggered: {
                     window.destoryWindow()
                     FluApp.closeApp()

@@ -89,7 +89,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Editing rule"
+                    text: qsTr("Editing rule")
                     font: FluTextStyle.Subtitle
                 }
             }
@@ -100,7 +100,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Item name"
+                    text: qsTr("Item name")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -109,7 +109,7 @@ Item {
                         right: parent.right
                         verticalCenter: parent.verticalCenter
                     }
-                    placeholderText:"单行输入框"
+                    placeholderText:qsTr("单行输入框")
                     disabled: true
                     text: (typeof ruleFile.currentItem === "undefined")? "" : ruleFile.currentItem.itemName
                     width: 200
@@ -122,7 +122,7 @@ Item {
 //                FluText{
 //                    anchors.left: parent.left
 //                    anchors.verticalCenter: parent.verticalCenter
-//                    text: "Image name"
+//                    text: qsTr("Image name")
 //                    font: FluTextStyle.BodyStrong
 //                }
 //                FluTextBox{
@@ -133,7 +133,7 @@ Item {
 //                    }
 //                    disabled: true
 //                    text:(typeof ruleFile.currentItem === "undefined")? "" : ruleFile.currentItem.imageName
-//                    placeholderText:"Save image name"
+//                    placeholderText:qsTr("Save image name")
 //                    width: 200
 //                }
 //            }
@@ -144,7 +144,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Roi front"
+                    text: qsTr("Roi front")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -166,7 +166,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Roi Back"
+                    text: qsTr("Roi Back")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -190,7 +190,7 @@ Item {
 //                FluText{
 //                    anchors.left: parent.left
 //                    anchors.verticalCenter: parent.verticalCenter
-//                    text: "Find method"
+//                    text: qsTr("Find method")
 //                    font: FluTextStyle.BodyStrong
 //                }
 //                FComboBox{
@@ -214,7 +214,7 @@ Item {
 //                FluText{
 //                    anchors.left: parent.left
 //                    anchors.verticalCenter: parent.verticalCenter
-//                    text: "Threshod"
+//                    text: qsTr("Threshod")
 //                    font: FluTextStyle.BodyStrong
 //                }
 //                FluTextBox{
@@ -241,7 +241,7 @@ Item {
                 FluText{
                     anchors.left: parent.left
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "Description"
+                    text: qsTr("Description")
                     font: FluTextStyle.BodyStrong
                 }
                 FluTextBox{
@@ -252,7 +252,7 @@ Item {
                     }
                     width: 200
                     text:(typeof ruleFile.currentItem === "undefined")? "" : ruleFile.currentItem.description
-                    placeholderText:"input your description"
+                    placeholderText:qsTr("input your description")
                     onEditingFinished: {
                         if(typeof ruleFile.currentItem === "undefined"){
                             return
@@ -280,9 +280,7 @@ Item {
         FluText{
             leftPadding: 12
             topPadding: 12
-            text: "红色的框(Roi front)表示这一个项点击的默认范围，绿色的框(Roi back)表示备用的范围。
-在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示，但是具体的数值是更新的。
-投屏的设置最上边点击即可"
+            text: qsTr("红色的框(Roi front)表示这一个项点击的默认范围，绿色的框(Roi back)表示备用的范围。\n在移动边框时右边的roi并不会实时显示，当切换软件的焦点时更新显示，但是具体的数值是更新的。\n投屏的设置最上边点击即可")
         }
 
     }
@@ -293,7 +291,7 @@ Item {
         item["roiFront"] = "0,0,100,100"
         item["roiBack"] = "0,0,100,100"
         item["description"] = "description"
-        showSuccess("Add new item")
+        showSuccess(qsTr("Add new item"))
         return item
     }
 
@@ -314,7 +312,7 @@ Item {
         }
 
         ruleFile.rule_file.write_file(ruleFile.file, JSON.stringify(data, null, "  "))
-        showSuccess("Save file")
+        showSuccess(qsTr("Save file"))
 
     }
 

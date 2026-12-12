@@ -6,7 +6,7 @@ class Addition:
     @classmethod
     def load_additions(cls) -> dict:
         result = {}
-        files: str = ['en-US', 'zh-CN']
+        files = ('vi-VN', 'en-US', 'zh-CN')
         for file in files:
             file_path = Path.cwd() / 'assets' / 'i18n' / f'{file}.json'
             result[file] = {}

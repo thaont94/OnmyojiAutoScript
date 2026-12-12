@@ -1,5 +1,68 @@
 (function () {
   const API_PREFIX = "/tool/annotator";
+  // Only translate the displayed labels. The saved rule schema uses the original values.
+  const labels = {
+    "RuleImage": "Nhận dạng ảnh",
+    "RuleOcr": "Nhận dạng chữ (OCR)",
+    "RuleClick": "Chạm",
+    "RuleSwipe": "Vuốt",
+    "RuleLongClick": "Nhấn giữ",
+    "RuleList": "Danh sách",
+    "itemName": "Tên mục",
+    "imageName": "Tên ảnh",
+    "method": "Phương pháp",
+    "threshold": "Ngưỡng",
+    "description": "Mô tả",
+    "mode": "Chế độ",
+    "keyword": "Từ khóa",
+    "duration(ms)": "Thời lượng (ms)",
+    "list.name": "Tên danh sách",
+    "list.direction": "Hướng",
+    "list.type": "Loại",
+    "list.description": "Mô tả",
+    "Template matching": "So khớp mẫu",
+    "Masked template matching": "So khớp có mặt nạ",
+    "Multi-scale template matching": "So khớp đa tỉ lệ",
+    "Single": "Một dòng",
+    "Full": "Toàn vùng",
+    "Digit": "Chữ số",
+    "DigitCounter": "Bộ đếm",
+    "Duration": "Thời lượng",
+    "Quantity": "Số lượng",
+    "default": "Mặc định",
+    "vector": "Theo véc-tơ",
+    "vertical": "Dọc",
+    "horizontal": "Ngang",
+    "image": "Ảnh",
+    "ocr": "Chữ (OCR)",
+    "local": "Máy tính",
+    "emulator": "Giả lập",
+    "upload": "Tải lên"
+  };
+  const messages = {
+    "capture_failed": "Không chụp được màn hình.",
+    "delete_image_failed": "Không xóa được ảnh.",
+    "empty_image_ids": "Chọn ảnh cần xóa.",
+    "empty_upload": "Chưa có ảnh hợp lệ.",
+    "emulator_error": "Không đọc được màn hình giả lập.",
+    "emulator_not_running": "Giả lập chưa chạy.",
+    "emulator_starting": "Giả lập đang khởi động. Hãy thử lại sau.",
+    "file_exists": "Tên tệp đã tồn tại.",
+    "image_not_found": "Không tìm thấy ảnh.",
+    "invalid_config": "Cấu hình không tồn tại.",
+    "invalid_image_data": "Dữ liệu ảnh không hợp lệ.",
+    "invalid_image_ext": "Định dạng ảnh không được hỗ trợ.",
+    "invalid_name": "Tên không hợp lệ.",
+    "invalid_path": "Đường dẫn không hợp lệ.",
+    "invalid_roi": "Nhập x,y,w,h bằng số với chiều rộng và chiều cao dương.",
+    "invalid_rule": "Kiểm tra tên mục, các trường và vùng chọn của quy tắc.",
+    "invalid_rule_type": "Loại quy tắc chưa được hỗ trợ.",
+    "invalid_session": "Phiên đã hết hạn.",
+    "invalid_task": "Nhiệm vụ không hợp lệ.",
+    "json_not_found": "Không tìm thấy tệp JSON.",
+    "no_frame": "Chưa có khung hình để chụp.",
+    "save_image_failed": "Không lưu được ảnh."
+  };
   const AllowedRuleTypes = new Set();
 
   const state = {
@@ -144,6 +207,12 @@
     saveRulesBtn: document.getElementById("saveRulesBtn"),
   };
 
+  function updateFileCount() {
+    const count = el.imageUpload.files.length;
+    document.getElementById("fileCount").textContent = count ? `Đã chọn ${count} ảnh` : "Chưa chọn ảnh";
+  }
+  el.imageUpload.addEventListener("change", updateFileCount);
+
   function getRuleSchema(type = state.ruleType) {
     return state.ruleSchemaMap.get(type) || null;
   }
@@ -215,7 +284,7 @@
     if (field.full) {
       label.classList.add("full");
     }
-    label.append(document.createTextNode(field.label));
+    label.append(document.createTextNode(labels[field.label] || field.label));
 
     let control = null;
     if (field.control === "textarea") {
@@ -223,7 +292,7 @@
     } else if (field.control === "select") {
       control = document.createElement("select");
       for (const optionValue of field.options || []) {
-        createOption(control, optionValue, optionValue);
+        createOption(control, optionValue, labels[optionValue] || optionValue);
       }
     } else {
       control = document.createElement("input");
@@ -337,7 +406,7 @@
   function populateRuleTypeOptions() {
     el.ruleType.innerHTML = "";
     for (const schema of state.ruleSchemas) {
-      createOption(el.ruleType, schema.type, schema.label || schema.type);
+      createOption(el.ruleType, schema.type, labels[schema.label] || schema.label || schema.type);
     }
   }
 
@@ -449,7 +518,7 @@
     }
     el.uploadBtn.disabled = Boolean(loading);
     el.uploadBtn.classList.toggle("btn-loading", Boolean(loading));
-    el.uploadBtn.textContent = loading ? "上传中..." : "上传";
+    el.uploadBtn.textContent = loading ? "Đang tải lên…" : "Tải lên";
   }
 
   function isInvalidSessionError(error) {
@@ -474,7 +543,7 @@
       setMainImage("");
       updateTestButtonVisibility();
       updateEmulatorStatusView({ state: "stopped", message: "session_invalid" });
-      showMessage("会话已失效，正在重建会话...", "error");
+      showMessage("Phiên đã hết hạn. Đang tạo phiên mới…", "error");
 
       await createSession();
       await refreshImages();
@@ -482,11 +551,11 @@
         await refreshEmulatorStatus();
       }
 
-      showMessage("会话已重新创建，请重试刚才的操作", "ok");
+      showMessage("Đã tạo phiên mới. Hãy thử lại thao tác vừa rồi.", "ok");
       return true;
     } catch (recoverError) {
       console.error(recoverError);
-      showMessage("会话失效且自动重建失败，请刷新页面后重试", "error");
+      showMessage("Không thể tạo lại phiên. Hãy tải lại trang.", "error");
       return false;
     } finally {
       state.sessionRecovering = false;
@@ -528,14 +597,14 @@
     }
 
     if (!response.ok) {
-      let message = "请求失败";
+      let message = "Yêu cầu thất bại";
       let code = "";
       if (payload && payload.detail) {
         if (typeof payload.detail === "string") {
           message = payload.detail;
         } else {
           code = String(payload.detail.code || "");
-          message = payload.detail.message || payload.detail.code || JSON.stringify(payload.detail);
+          message = messages[code] || payload.detail.message || payload.detail.code || JSON.stringify(payload.detail);
         }
       }
       const error = new Error(message);
@@ -892,7 +961,7 @@
     updateCurrentImageHighlight();
     updateTestButtonVisibility();
     if (showToast) {
-      showMessage(`当前图片: ${image.name}`, "ok");
+      showMessage(`Ảnh hiện tại · ${image.name}`, "ok");
     }
   }
 
@@ -954,7 +1023,7 @@
 
     const name = item.querySelector(".image-name");
     if (name) {
-      name.textContent = `${image.name} (${image.source})`;
+      name.textContent = `${image.name} (${labels[image.source] || image.source})`;
     }
   }
 
@@ -991,7 +1060,7 @@
 
     const name = document.createElement("div");
     name.className = "image-name";
-    name.textContent = `${image.name} (${image.source})`;
+    name.textContent = `${image.name} (${labels[image.source] || image.source})`;
 
     item.appendChild(selector);
     item.appendChild(thumb);
@@ -1097,7 +1166,7 @@
     }
 
     if (!el.imageUpload.files || el.imageUpload.files.length === 0) {
-      throw new Error("请选择至少一张图片");
+      throw new Error("Chọn ít nhất một ảnh.");
     }
 
     setUploadButtonLoading(true);
@@ -1109,7 +1178,7 @@
             new Promise((resolve, reject) => {
               const reader = new FileReader();
               reader.onload = () => resolve({ name: file.name, content_base64: reader.result });
-              reader.onerror = () => reject(new Error(`读取文件失败: ${file.name}`));
+              reader.onerror = () => reject(new Error(`Không đọc được tệp ${file.name}`));
               reader.readAsDataURL(file);
             }),
         ),
@@ -1121,9 +1190,10 @@
       });
 
       el.imageUpload.value = "";
+      updateFileCount();
       const appendedImages = normalizeImages(payload.images);
       appendImages(appendedImages);
-      showMessage(`上传成功，共 ${appendedImages.length} 张`, "ok");
+      showMessage(`Đã tải lên ${appendedImages.length} ảnh`, "ok");
     } finally {
       setUploadButtonLoading(false);
     }
@@ -1131,7 +1201,7 @@
 
   async function removeSelectedImages() {
     if (!state.sessionId || state.selectedImageIds.size === 0) {
-      throw new Error("请先勾选图片");
+      throw new Error("Hãy chọn ảnh trước.");
     }
 
     const ids = Array.from(state.selectedImageIds);
@@ -1141,7 +1211,7 @@
     });
 
     await refreshImages();
-    showMessage(`已移除 ${res.removed_count || 0} 张图片`, "ok");
+    showMessage(`Đã bỏ ${res.removed_count || 0} ảnh`, "ok");
   }
 
   async function clearImages() {
@@ -1149,7 +1219,7 @@
       return;
     }
 
-    const confirmed = window.confirm("确认清空当前会话的全部图片吗？");
+    const confirmed = window.confirm("Xóa toàn bộ ảnh trong phiên này?");
     if (!confirmed) {
       return;
     }
@@ -1160,7 +1230,7 @@
     });
 
     await refreshImages();
-    showMessage(`已清空图片，共 ${res.removed_count || 0} 张`, "ok");
+    showMessage(`Đã xóa ${res.removed_count || 0} ảnh`, "ok");
   }
 
   function getCurrentRule() {
@@ -1238,7 +1308,7 @@
         ? (rule.roiFront || "0,0,100,100")
         : (state.ruleType === "list" ? (state.listMeta.roiBack || "0,0,100,100") : (rule.roiBack || "0,0,100,100"));
       input.value = fallback;
-      showMessage(`${isFront ? "roiFront" : "roiBack"} 格式无效，应为 x,y,w,h`, "error");
+      showMessage(`${isFront ? "roiFront" : "roiBack"} phải có dạng x,y,w,h`, "error");
       return;
     }
 
@@ -1247,7 +1317,7 @@
     const normalized = boxToRoi(box);
     input.value = normalized;
     if (normalized !== parsed) {
-      showMessage(`${isFront ? "roiFront" : "roiBack"} 超出图像显示范围，已自动规范化`, "ok");
+      showMessage(`${isFront ? "roiFront" : "roiBack"} vượt giới hạn ảnh và đã được điều chỉnh`, "ok");
     }
 
     if (isFront) {
@@ -1588,7 +1658,7 @@
 
       const empty = document.createElement("span");
       empty.className = "rule-thumb-empty";
-      empty.textContent = "空";
+      empty.textContent = "Trống";
 
       thumb.onload = () => {
         thumbWrap.classList.add("has-image");
@@ -1613,7 +1683,7 @@
 
     const text = document.createElement("div");
     text.className = "rule-item-text";
-    text.textContent = `${displayIndex}. ${rule.itemName || "unnamed"}`;
+    text.textContent = `${displayIndex}. ${rule.itemName || "chưa đặt tên"}`;
     item.appendChild(text);
 
     item.addEventListener("click", () => {
@@ -1674,7 +1744,7 @@
 
     if (visibleEntries.length === 0) {
       state.activeRuleIndex = -1;
-      el.ruleList.appendChild(buildRuleListEmptyState("未找到匹配的规则项"));
+      el.ruleList.appendChild(buildRuleListEmptyState("Không có quy tắc phù hợp."));
       clearRuleForm();
       fillListMetaForm();
       return;
@@ -1704,7 +1774,7 @@
     const text = active.querySelector(".rule-item-text");
     if (text) {
       const displayIndex = Number.parseInt(active.dataset.displayIndex || "1", 10) || 1;
-      text.textContent = `${displayIndex}. ${rule.itemName || "unnamed"}`;
+      text.textContent = `${displayIndex}. ${rule.itemName || "chưa đặt tên"}`;
     }
     const thumbWrap = active.querySelector(".rule-thumb-wrap");
     const thumb = active.querySelector(".rule-thumb");
@@ -1790,7 +1860,7 @@
       rule[field.key] = readFieldValue(field, element);
     }
 
-    const newItemName = String(rule.itemName || "").trim() || "unnamed";
+    const newItemName = String(rule.itemName || "").trim() || "chưa đặt tên";
     rule.itemName = newItemName;
 
     if (state.ruleType === "image") {
@@ -1843,7 +1913,7 @@
 
   async function refreshRulesList() {
     if (!state.jsonFileName) {
-      throw new Error("请先选择规则 JSON");
+      throw new Error("Hãy chọn tệp JSON chứa quy tắc.");
     }
     clearOutput();
     clearSaveStatus();
@@ -1868,10 +1938,10 @@
   function resolveTaskAndJson(dirPath, jsonName) {
     const parts = splitPath(dirPath);
     if (parts.length === 0) {
-      throw new Error("请先选择规则目录");
+      throw new Error("Hãy chọn thư mục quy tắc.");
     }
     if (!jsonName) {
-      throw new Error("请先选择规则 JSON");
+      throw new Error("Hãy chọn tệp JSON chứa quy tắc.");
     }
     const taskName = parts[0];
     const relParts = parts.slice(1);
@@ -1986,7 +2056,7 @@
           el.dirSelectors.appendChild(sep);
         }
 
-        const dirSelect = createBreadcrumbSelect(dirs, selectedDir, "选择目录");
+        const dirSelect = createBreadcrumbSelect(dirs, selectedDir, "Chọn thư mục");
         dirSelect.dataset.depth = String(depth);
         dirSelect.addEventListener(
           "change",
@@ -2025,7 +2095,7 @@
         el.dirSelectors.appendChild(sep);
       }
 
-      const jsonSelect = createBreadcrumbSelect(state.sourceLeafJsonFiles, preferredJson, "选择 JSON");
+      const jsonSelect = createBreadcrumbSelect(state.sourceLeafJsonFiles, preferredJson, "Chọn tệp JSON");
       if (preferredJson && state.sourceLeafJsonFiles.includes(preferredJson)) {
         state.jsonFileName = preferredJson;
         jsonSelect.value = preferredJson;
@@ -2061,10 +2131,10 @@
   async function createJsonFile() {
     const fileName = el.newJsonName.value.trim();
     if (!fileName) {
-      throw new Error("请输入新 JSON 名称");
+      throw new Error("Nhập tên tệp JSON mới.");
     }
     if (state.sourceLeafHasDirs) {
-      throw new Error("当前路径下还有子目录，请继续选择到最终目录");
+      throw new Error("Hãy chọn tiếp đến thư mục cuối cùng.");
     }
 
     const res = await api(`${API_PREFIX}/api/rules/source/create`, {
@@ -2077,23 +2147,23 @@
 
     const parts = splitPath(res.file || "");
     if (parts.length === 0) {
-      throw new Error("新增 JSON 返回路径异常");
+      throw new Error("Đường dẫn tệp JSON mới không hợp lệ.");
     }
     const created = parts.pop() || "";
     const dirPath = joinPath(parts);
 
     el.newJsonName.value = "";
     await rebuildDirSelectors(dirPath, created, true);
-    showMessage(`已新增规则文件: ${created}`, "ok");
+    showMessage(`Đã tạo tệp quy tắc ${created}`, "ok");
   }
 
   async function deleteJsonFile() {
     const jsonName = state.jsonFileName;
     if (!jsonName) {
-      throw new Error("请先选择要删除的 JSON 文件");
+      throw new Error("Chọn tệp JSON cần xóa.");
     }
 
-    const confirmed = window.confirm(`确认删除 ${jsonName} ?`);
+    const confirmed = window.confirm(`Bạn muốn xóa ${jsonName} ?`);
     if (!confirmed) {
       return;
     }
@@ -2109,12 +2179,12 @@
     state.jsonFileName = "";
     clearRuleBinding();
     await rebuildDirSelectors(state.currentDirPath, "", false);
-    showMessage(`已删除规则文件: ${jsonName}`, "ok");
+    showMessage(`Đã xóa tệp quy tắc ${jsonName}`, "ok");
   }
 
   async function loadRulesFromSelectedFile() {
     if (!state.jsonFileName) {
-      throw new Error("请先选择规则 JSON");
+      throw new Error("Hãy chọn tệp JSON chứa quy tắc.");
     }
 
     const pair = resolveTaskAndJson(state.currentDirPath, state.jsonFileName);
@@ -2163,17 +2233,17 @@
     clearDirty();
     clearTestOverlay();
     clearSaveStatus();
-    showMessage(`已加载 ${state.taskName}/${state.jsonRelPath} (${state.ruleType})`, "ok");
+    showMessage(`Đã tải ${state.taskName}/${state.jsonRelPath} (${state.ruleType})`, "ok");
 
     await refreshActiveRuleImageExists();
   }
 
   function collectRulesPayload() {
     if (!state.sessionId) {
-      throw new Error("会话不存在，请刷新页面重试");
+      throw new Error("Không tìm thấy phiên. Hãy tải lại trang.");
     }
     if (!state.taskName || !state.jsonRelPath) {
-      throw new Error("请先选择规则 JSON");
+      throw new Error("Hãy chọn tệp JSON chứa quy tắc.");
     }
 
     syncRoiToRule();
@@ -2220,8 +2290,8 @@
       const ok = result.generate_status === "success";
       setSaveStatus(ok);
       const outputTitle = ok
-        ? "保存成功"
-        : (result.save_status === "success" ? "规则已保存，生成失败" : "保存失败");
+        ? "Đã lưu"
+        : (result.save_status === "success" ? "Đã lưu quy tắc nhưng không tạo được mã" : "Không lưu được");
       appendOutput(outputTitle, result);
 
       clearDirty();
@@ -2230,7 +2300,7 @@
       return { ok, result };
     } catch (error) {
       setSaveStatus(false);
-      appendOutput("保存失败", error?.message || String(error));
+      appendOutput("Không lưu được", error?.message || String(error));
       throw error;
     }
   }
@@ -2239,23 +2309,23 @@
     const { ok, result } = await persistRules();
     const assetsFile = String(result.assets_file || "").trim();
     if (ok) {
-      const suffix = assetsFile ? `，已生成 ${assetsFile}` : "";
-      showMessage(`已保存规则，共 ${result.rule_count || 0} 条${suffix}`, "ok");
+      const suffix = assetsFile ? `, đã tạo ${assetsFile}` : "";
+      showMessage(`Đã lưu ${result.rule_count || 0} quy tắc${suffix}`, "ok");
       return;
     }
-    const targetText = assetsFile ? `，目标文件: ${assetsFile}` : "";
-    showMessage(`规则已保存，但 assets.py 生成失败: ${result.error || "未知错误"}${targetText}`, "error");
+    const targetText = assetsFile ? `, tệp đích ${assetsFile}` : "";
+    showMessage(`Đã lưu quy tắc nhưng không tạo được assets.py. ${result.error || "Lỗi không xác định"}${targetText}`, "error");
   }
   async function saveImageCrop() {
     const rule = getCurrentRule();
     if (!rule) {
-      throw new Error("请先选择规则项");
+      throw new Error("Hãy chọn một quy tắc.");
     }
     if (!state.currentImageId) {
-      throw new Error("请先选择图片");
+      throw new Error("Hãy chọn ảnh.");
     }
     if (!state.taskName || !state.jsonRelPath) {
-      throw new Error("请先选择规则 JSON");
+      throw new Error("Hãy chọn tệp JSON chứa quy tắc.");
     }
 
     syncRoiToRule();
@@ -2270,7 +2340,7 @@
     } else if (isListImageRule()) {
       imageName = listImageNameForItem(rule.itemName || "");
       if (!imageName) {
-        throw new Error("list 项缺少 itemName");
+        throw new Error("Mục trong danh sách chưa có tên (itemName).");
       }
     } else {
       imageName = defaultImageNameForItem(rule.itemName || "image");
@@ -2288,8 +2358,8 @@
       }),
     });
 
-    appendOutput("裁剪图片", result);
-    showMessage(`图片已保存: ${result.target_image}`, "ok");
+    appendOutput("Cắt ảnh", result);
+    showMessage(`Đã lưu ảnh ${result.target_image}`, "ok");
 
     if (isImagePreviewRule()) {
       const key = getRuleImageCacheKey(rule);
@@ -2324,16 +2394,16 @@
 
     const removedIndex = previousActiveRuleIndex;
     const removed = previousRules[removedIndex];
-    const itemName = String(removed?.itemName || "").trim() || `第 ${removedIndex + 1} 项`;
+    const itemName = String(removed?.itemName || "").trim() || `Mục ${removedIndex + 1}`;
     const imageRule = canDeleteRuleLinkedImage(removed);
     const imageName = imageRule ? getRuleDeleteImageName(removed) : "";
 
     let deleteLinkedImage = false;
     if (imageRule) {
       const message = [
-        "是否同时删除关联图像？",
-        "点击“确定”：删除规则配置和关联图像",
-        "点击“取消”：仅删除规则配置，保留关联图像",
+        "Xóa cả ảnh liên kết?",
+        "Chọn Đồng ý để xóa cả quy tắc và ảnh liên kết.",
+        "Chọn Hủy để chỉ xóa quy tắc và giữ ảnh liên kết.",
       ].join("\n");
       deleteLinkedImage = window.confirm(message);
     }
@@ -2347,7 +2417,7 @@
     renderRuleList();
     markDirty();
 
-    let message = `已删除规则配置: ${itemName}`;
+    let message = `Đã xóa quy tắc ${itemName}`;
     let messageType = "ok";
 
     let saveResult = null;
@@ -2364,7 +2434,7 @@
         clearDirty();
       }
       setSaveStatus(false);
-      showMessage(`删除规则失败: ${itemName}，规则配置未保存`, "error");
+      showMessage(`Không xóa được quy tắc ${itemName}, chưa lưu cấu hình`, "error");
       refreshActiveRuleImageExists().catch(() => {
         // ignore
       });
@@ -2372,9 +2442,9 @@
     }
 
     if (!saveResult.ok) {
-      message = `已删除规则配置: ${itemName}，但 assets.py 生成失败`;
+      message = `Đã xóa quy tắc ${itemName}, nhưng không tạo được assets.py`;
       if (deleteLinkedImage) {
-        message += "，未删除关联图像";
+        message += ", chưa xóa ảnh liên kết";
       }
       showMessage(message, "error");
       return;
@@ -2385,32 +2455,32 @@
         const result = {
           removed: false,
           image_name: imageName,
-          message: "缺少关联图像路径，未删除模板图",
+          message: "Đã giữ ảnh mẫu vì thiếu đường dẫn.",
         };
-        appendOutput("删除规则关联图像", result);
-        message = `已删除规则配置: ${itemName}，但未删除关联图像`;
+        appendOutput("Xóa ảnh liên kết", result);
+        message = `Đã xóa quy tắc ${itemName}, nhưng chưa xóa ảnh liên kết`;
         messageType = "error";
       } else {
         try {
           const result = await deleteRuleLinkedImage(imageName);
           clearRuleImageCacheByImageName(imageName);
-          appendOutput("删除规则关联图像", result);
+          appendOutput("Xóa ảnh liên kết", result);
           if (result.removed) {
-            message = `已删除规则配置与关联图像: ${itemName}`;
+            message = `Đã xóa quy tắc và ảnh liên kết ${itemName}`;
           } else {
-            message = `已删除规则配置: ${itemName}，关联图像原本不存在`;
+            message = `Đã xóa quy tắc ${itemName}, ảnh liên kết không tồn tại`;
           }
         } catch (error) {
-          appendOutput("删除规则关联图像失败", {
+          appendOutput("Không xóa được ảnh liên kết", {
             image_name: imageName,
             message: error?.message || String(error),
           });
-          message = `已删除规则配置: ${itemName}，但删除关联图像失败`;
+          message = `Đã xóa quy tắc ${itemName}, nhưng không xóa được ảnh liên kết`;
           messageType = "error";
         }
       }
     } else if (imageRule) {
-      message = `已删除规则配置: ${itemName}，保留关联图像`;
+      message = `Đã xóa quy tắc ${itemName}, đã giữ ảnh liên kết`;
     }
 
     showMessage(message, messageType);
@@ -2435,25 +2505,25 @@
     }
 
     el.testRuleBtn.classList.toggle("hidden", !canUse);
-    el.testRuleBtn.textContent = state.testOverlayActive ? "清除" : "测试";
+    el.testRuleBtn.textContent = state.testOverlayActive ? "Xóa khung" : "Kiểm tra";
   }
 
   async function testCurrentRule() {
     if (state.testOverlayActive) {
       clearTestOverlay();
-      appendOutput("清除测试框", "已清除 test_roi_front / test_roi_back");
+      appendOutput("Xóa khung kiểm tra", "Đã xóa hai vùng kiểm tra");
       return;
     }
 
     const rule = getCurrentRule();
     if (!rule) {
-      throw new Error("请先选择规则项");
+      throw new Error("Hãy chọn một quy tắc.");
     }
     if (!state.currentImageId) {
-      throw new Error("请先选择图片");
+      throw new Error("Hãy chọn ảnh.");
     }
     if (!state.taskName || !state.jsonRelPath) {
-      throw new Error("请先选择规则 JSON");
+      throw new Error("Hãy chọn tệp JSON chứa quy tắc.");
     }
 
     const payloadRule = { ...rule };
@@ -2485,7 +2555,7 @@
 
     const result = res.result || {};
     setTestOverlay(result.roiFront, result.roiBack);
-    appendOutput("测试结果", result);
+    appendOutput("Kết quả kiểm tra", result);
   }
 
   function updateEmulatorStatusView(data) {
@@ -2498,7 +2568,7 @@
   }
 
   function setEmulatorErrorStatus(message, extra = {}) {
-    const text = String(message || extra.error || "模拟器预览出错").trim() || "模拟器预览出错";
+    const text = String(message || extra.error || "Lỗi xem trước giả lập").trim() || "Lỗi xem trước giả lập";
     const base = state.emulatorStatus && typeof state.emulatorStatus === "object" ? state.emulatorStatus : {};
     updateEmulatorStatusView({
       ...base,
@@ -2560,7 +2630,7 @@
           const data = JSON.parse(event.data);
           if (data.event === "error") {
             closeFrameSocket();
-            syncEmulatorStatusAfterSocketIssue(data.message || "模拟器预览出错").catch((error) => {
+            syncEmulatorStatusAfterSocketIssue(data.message || "Lỗi xem trước giả lập").catch((error) => {
               console.error(error);
             });
           }
@@ -2580,7 +2650,7 @@
 
     socket.onerror = () => {
       closeFrameSocket();
-      syncEmulatorStatusAfterSocketIssue("模拟器预览连接异常").catch((error) => {
+      syncEmulatorStatusAfterSocketIssue("Lỗi kết nối giả lập").catch((error) => {
         console.error(error);
       });
     };
@@ -2594,7 +2664,7 @@
       if (expectedClose || state.sourceMode !== "emulator" || state.sessionClosing) {
         return;
       }
-      syncEmulatorStatusAfterSocketIssue("模拟器预览连接已断开").catch((error) => {
+      syncEmulatorStatusAfterSocketIssue("Đã ngắt kết nối với giả lập").catch((error) => {
         console.error(error);
       });
     };
@@ -2620,11 +2690,11 @@
 
   async function startEmulator() {
     if (!state.sessionId) {
-      throw new Error("会话未初始化");
+      throw new Error("Chưa khởi tạo phiên.");
     }
     const configName = el.configName.value;
     if (!configName) {
-      throw new Error("请先选择脚本配置");
+      throw new Error("Chọn cấu hình kịch bản trước.");
     }
 
     const frameRate = Number.parseInt(el.frameRate.value, 10);
@@ -2641,7 +2711,7 @@
 
     updateEmulatorStatusView(res.emulator || {});
     await refreshEmulatorStatus();
-    showMessage("模拟器会话已启动", "ok");
+    showMessage("Đã mở phiên giả lập", "ok");
   }
 
   async function stopEmulator() {
@@ -2654,19 +2724,19 @@
     });
     closeFrameSocket();
     updateEmulatorStatusView(res.emulator || {});
-    showMessage("模拟器会话已停止", "ok");
+    showMessage("Đã dừng phiên giả lập", "ok");
   }
 
   async function captureEmulatorFrame() {
     if (!state.sessionId) {
-      throw new Error("会话未初始化");
+      throw new Error("Chưa khởi tạo phiên.");
     }
     const result = await api(`${API_PREFIX}/api/emulator/capture`, {
       method: "POST",
       body: JSON.stringify({ session_id: state.sessionId }),
     });
     appendImages(result && result.image ? [result.image] : []);
-    showMessage("已将当前帧加入图片列表", "ok");
+    showMessage("Đã thêm khung hình vào danh sách ảnh", "ok");
   }
 
   function setSourceMode(mode) {
@@ -2702,7 +2772,7 @@
 
   async function loadConfigs() {
     const res = await api(`${API_PREFIX}/api/configs`);
-    fillSelect(el.configName, res.configs || [], "请选择脚本配置");
+    fillSelect(el.configName, res.configs || [], "Chọn cấu hình kịch bản");
   }
 
   function bindEvents() {
@@ -2762,7 +2832,7 @@
       clearTestOverlay();
       renderRuleList();
       markDirty();
-      showMessage(`已切换规则类型: ${state.ruleType}`, "ok");
+      showMessage(`Đã chuyển sang ${el.ruleType.selectedOptions[0].textContent}`, "ok");
     });
 
     el.addRuleBtn.addEventListener("click", () => {
@@ -2845,7 +2915,7 @@
 
     window.addEventListener("pagehide", () => cleanup("pagehide"));
     window.addEventListener("beforeunload", () => cleanup("beforeunload"));
-    showMessage("标注会话已就绪", "ok");
+    showMessage("Sẵn sàng chú thích ảnh", "ok");
   }
 
   init().catch((error) => {

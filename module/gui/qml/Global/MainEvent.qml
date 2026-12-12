@@ -31,11 +31,6 @@ QtObject {
     property bool addOpen: false
     property string scriptName: ""  // 是设置脚本的名字
 
-    //切换语言中文是"zh_CN" 英文是"en_US"
-    function switchLocale(locale) {
-
-    }
-
     Component.onCompleted:{
         var set = JSON.parse(setting.read())
         mainEvent.settings = set
@@ -45,14 +40,15 @@ QtObject {
                 "darkMode": 2,
                 "primaryColor": "Orange",
                 "nativeText": true,
-                "language": "简体中文",
+                "language": "Tiếng Việt",
                 "dpiStrategy": ""}
         }
 
+        set = mainEvent.settings
         mainEvent.displayMode = set["displayMode"]
         mainEvent.darkMode = set["darkMode"]
         mainEvent.nativeText = set["nativeText"]
-        mainEvent.language = set["language"]
+        mainEvent.language = set["language"] || "Tiếng Việt"
         mainEvent.dpiStrategy = set["dpiStrategy"]
         if ('branch' in set){
             mainEvent.branch = set['branch']

@@ -57,7 +57,7 @@ class ConfigModel:
     # Webui
     WebuiHost: str = "0.0.0.0"
     WebuiPort: int = 22267
-    Language: str = "en-US"
+    Language: str = "vi-VN"
     Theme: str = "default"
     DpiScaling: bool = True
     Password: Optional[str] = None

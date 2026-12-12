@@ -7,7 +7,7 @@ import "../Global"
 
 FluContentDialog{
     id:dialog
-    title:"Add new config"
+    title:qsTr("Add new config")
 
     signal updateScriptItems
 
@@ -43,18 +43,18 @@ FluContentDialog{
             }
             spacing: 10
             FluText{
-                text: 'New name'
+                text: qsTr('New name')
                 leftPadding: 6
                 font: FluTextStyle.Caption
             }
             FluTextBox{
                 id: newNameBox
-                placeholderText:"推荐:oas+number"
+                placeholderText:qsTr("推荐:oas+number")
 //                maxLength: 20
                 validator: RegularExpressionValidator { regularExpression: /^[a-zA-Z0-9]*$/ }
             }
             FluText{
-                text: 'Copy from existing config'
+                text: qsTr('Copy from existing config')
                 leftPadding: 6
                 font: FluTextStyle.Caption
             }
@@ -120,14 +120,14 @@ FluContentDialog{
         }
     }
 
-    negativeText:"取消"
+    negativeText:qsTr("取消")
     buttonFlags: FluContentDialog.NegativeButton | FluContentDialog.PositiveButton
     onNegativeClicked:{
-        showSuccess("取消创建")
+        showSuccess(qsTr("取消创建"))
     }
-    positiveText:"确定"
+    positiveText:qsTr("确定")
     onPositiveClicked:{
-        showSuccess("已创建")
+        showSuccess(qsTr("已创建"))
         add_config.copy(newNameBox.text, copyConfig.currentText)
         dialog.updateScriptItems()
     }

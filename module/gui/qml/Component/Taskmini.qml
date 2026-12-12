@@ -10,7 +10,7 @@ Item {
     height: 40
     visible: true
 
-    property alias name: taskName.text
+    property string name: ""
     property alias nextRun: taskTime.text
     signal click(string title)
 
@@ -22,7 +22,9 @@ Item {
             top: parent.top
             topMargin: 0
         }
-        text: "taskName"
+        text: translator.label(root.name, qsTranslate("TaskList", root.name))
+        width: settingButton.x - 6
+        elide: Text.ElideRight
         font: FluTextStyle.BodyStrong
     }
     FluText{
@@ -43,9 +45,9 @@ Item {
             rightMargin: 0
             verticalCenter: parent.verticalCenter
         }
-        text:"setting"
+        text:qsTr("setting")
         onClicked: {
-            showSuccess(name)
+            showSuccess(taskName.text)
             root.click(configName)
         }
     }

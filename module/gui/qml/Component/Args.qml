@@ -27,7 +27,7 @@ Item {
             property string groupTitle: ""
             property var argumentValue: {""}
             expand: true
-            headerText: qsTr(groupTitle) +" "+ qsTr("Setting")
+            headerText: translator.label(groupName, qsTr(groupTitle) + " " + qsTr("Setting"))
             width: contentScrollable.width
             contentHeight: group_column.height + 20
             Column{
@@ -71,7 +71,7 @@ Item {
                 }
 
                 var object = null
-                if(arg.type === "string"){
+                if(["string", "time", "date_time", "time_delta"].includes(arg.type)){
                     object = string_item.createObject(group_column)
                     if(object === null){
                         console.error("can not create component string_item", arg.title)
@@ -163,7 +163,7 @@ Item {
                     left: parent.left
                     right: string_text.left
                 }
-                text: ""
+                text: modelData ? translator.label(modelData.name, qsTr(modelData.title || modelData.name)) : ""
                 font: FluTextStyle.BodyStrong
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -175,7 +175,7 @@ Item {
                     left: parent.left
                 }
                 width: string_title.width
-                text: ""
+                text: modelData && modelData.description ? translator.label(modelData.description, qsTr(modelData.description)) : ""
                 font: FluTextStyle.Caption
                 wrapMode: Text.WordWrap
 //                textFormat: Text.PlainText
@@ -193,11 +193,6 @@ Item {
                     //判断是不是时间类型的变量2023-01-01
                     stringItem.isDateTime = true
                 }
-                string_title.text = qsTr(modelData.title)
-                if( typeof modelData.description === 'undefined'){
-                    return
-                }
-                string_description.text = qsTr(modelData.description.replace("\\n","\n"))
             }
         }
     }
@@ -232,7 +227,7 @@ Item {
                     left: parent.left
                     right: itemArg_text.left
                 }
-                text: ""
+                text: modelData ? translator.label(modelData.name, qsTr(modelData.title || modelData.name)) : ""
                 font: FluTextStyle.BodyStrong
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -244,7 +239,7 @@ Item {
                     left: parent.left
                 }
                 width: itemArg_title.width
-                text: ""
+                text: modelData && modelData.description ? translator.label(modelData.description, qsTr(modelData.description)) : ""
                 font: FluTextStyle.Caption
                 wrapMode: Text.WrapAnywhere
 //                textFormat: Text.PlainText
@@ -258,11 +253,6 @@ Item {
                 }
                 itemArg_text.text = modelData.value
                 itemArg_text.placeholderText = modelData["default"]
-                itemArg_title.text = qsTr(modelData.title)
-                if( typeof modelData.description === 'undefined'){
-                    return
-                }
-                itemArg_description.text = qsTr(modelData.description)
             }
         }
     }
@@ -297,7 +287,7 @@ Item {
                     left: parent.left
                     right: itemArg_text.left
                 }
-                text: ""
+                text: modelData ? translator.label(modelData.name, qsTr(modelData.title || modelData.name)) : ""
                 font: FluTextStyle.BodyStrong
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -309,7 +299,7 @@ Item {
                     left: parent.left
                 }
                 width: itemArg_title.width
-                text: ""
+                text: modelData && modelData.description ? translator.label(modelData.description, qsTr(modelData.description)) : ""
                 font: FluTextStyle.Caption
                 wrapMode: Text.WrapAnywhere
 //                textFormat: Text.PlainText
@@ -323,11 +313,6 @@ Item {
                 }
                 itemArg_text.text = modelData.value
                 itemArg_text.placeholderText = modelData["default"]
-                itemArg_title.text = qsTr(modelData.title)
-                if( typeof modelData.description === 'undefined'){
-                    return
-                }
-                itemArg_description.text = qsTr(modelData.description)
             }
         }
     }
@@ -363,7 +348,7 @@ Item {
                     left: parent.left
                     right: itemArg_text.left
                 }
-                text: ""
+                text: modelData ? translator.label(modelData.name, qsTr(modelData.title || modelData.name)) : ""
                 font: FluTextStyle.BodyStrong
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -375,7 +360,7 @@ Item {
                     left: parent.left
                 }
                 width: itemArg_title.width
-                text: ""
+                text: modelData && modelData.description ? translator.label(modelData.description, qsTr(modelData.description)) : ""
                 font: FluTextStyle.Caption
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -387,11 +372,6 @@ Item {
                     return
                 }
                 itemArg_text.selected = modelData.value
-                itemArg_title.text = qsTr(modelData.title)
-                if( typeof modelData.description === 'undefined'){
-                    return
-                }
-                itemArg_description.text = qsTr(modelData.description)
             }
         }
     }
@@ -404,6 +384,7 @@ Item {
             implicitHeight: itemArg_title.implicitHeight + itemArg_description.implicitHeight
             Layout.fillHeight: true
             FComboBox{
+                translateOptions: true
                 id: itemArg_text
                 width: 300
                 anchors{
@@ -426,7 +407,7 @@ Item {
                     left: parent.left
                     right: itemArg_text.left
                 }
-                text: ""
+                text: modelData ? translator.label(modelData.name, qsTr(modelData.title || modelData.name)) : ""
                 font: FluTextStyle.BodyStrong
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -438,7 +419,7 @@ Item {
                     left: parent.left
                 }
                 width: itemArg_title.width
-                text: ""
+                text: modelData && modelData.description ? translator.label(modelData.description, qsTr(modelData.description)) : ""
                 font: FluTextStyle.Caption
                 wrapMode: Text.WrapAnywhere
 //                textFormat: Text.PlainText
@@ -452,11 +433,6 @@ Item {
                 }
                 itemArg_text.model = modelData.options
                 itemArg_text.show(modelData.value)
-                itemArg_title.text = qsTr(modelData.title)
-                if( typeof modelData.description === 'undefined'){
-                    return
-                }
-                itemArg_description.text = qsTr(modelData.description)
             }
         }
     }
@@ -502,7 +478,7 @@ Item {
                     left: parent.left
                     right: string_text.left
                 }
-                text: ""
+                text: modelData ? translator.label(modelData.name, qsTr(modelData.title || modelData.name)) : ""
                 font: FluTextStyle.BodyStrong
                 wrapMode: Text.WrapAnywhere
                 topPadding: 6
@@ -515,7 +491,7 @@ Item {
                     left: parent.left
                 }
                 width: string_title.width
-                text: ""
+                text: modelData && modelData.description ? translator.label(modelData.description, qsTr(modelData.description)) : ""
                 font: FluTextStyle.Caption
                 wrapMode: Text.WordWrap
                 topPadding: 6
@@ -529,11 +505,6 @@ Item {
                 string_text.text = modelData.value
                 string_text.placeholderText = modelData["default"]
 
-                string_title.text = qsTr(modelData.title)
-                if( typeof modelData.description === 'undefined'){
-                    return
-                }
-                string_description.text = qsTr(modelData.description.replace("\\n","\n"))
             }
         }
     }
@@ -558,7 +529,7 @@ Item {
         const groups = MP.parseGroups(args["properties"])
 
         for(let task in group){
-            const argument = MP.parseArgument(args.definitions, group[task])
+            const argument = MP.parseArgument(args.$defs || args.definitions, group[task])
             const groupLetter = groups[group[task]]
             const argumentVuale = MP.mergeArgument(argument, values[groupLetter])
 //            console.debug(JSON.stringify( argumentVuale ))
@@ -587,7 +558,7 @@ Item {
         const object = group_item.createObject(contentScrollable)
         if(object !== null){
             object.groupName = groupName
-            object.groupTitle = qsTr(groupTitle)
+            object.groupTitle = groupTitle
             object.argumentValue = argumentValue
 
             contentScrollable.content.push(object)

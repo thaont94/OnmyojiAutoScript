@@ -12,15 +12,15 @@ Item {
         id: menuArea
         anchors.left: parent.left
         height: parent.height
-        width: 200
+        width: 236
         FluTreeView{
             id: menu_tree
             anchors.fill: parent
             selectionMode: FluTabView.SizeToContent
 
             onItemClicked:(model)=>{
-                    MainEvent.menuTitle = model.text
-                    splitPanel.title = model.text
+                    MainEvent.menuTitle = model.taskId
+                    splitPanel.title = model.taskId
                     showSuccess(model.text)
                 }
         }
@@ -60,23 +60,26 @@ Item {
 
     //创建左边的菜单，最多两级
     //['home', 'xxx':['x1', 'x2']]  是英文的
+    property var menuData: ({})
+    property string language: MainEvent.language
+    onLanguageChanged: {
+        if (Object.keys(menuData).length) create(menuData)
+    }
+
     function create(data){
-        var datas = []
-        for(var items in data){
-            if(items.length === 0){
-                datas.push(menu_tree.createItem(items,false))
-            }else{
-                var da = []
-                for(var item in data[items]){
-                    if (typeof data[items][item] !== "string") {
-                      continue
-                    }
-                    da.push(menu_tree.createItem(data[items][item], false))
-                }
-                datas.push(menu_tree.createItem(items, true, da))
-            }
+        menuData = data
+        var rows = []
+        function entry(key, children){
+            const label = translator.label(key, qsTranslate("FluTreeView", key))
+            const row = menu_tree.createItem(label, children.length > 0, children)
+            row.taskId = key
+            return row
         }
-        menu_tree.updateData(datas)
+        for (const key in data) {
+            const children = data[key].map(function(item) { return entry(item, []) })
+            rows.push(entry(key, children))
+        }
+        menu_tree.updateData(rows)
     }
 
     //右侧的分为两个部分一个部分是contentDefalut表示固定的不动的

@@ -3,14 +3,14 @@
   <div class="tool-content tool-content-right" id="rightContent">
     <aside class="stack stack-right" id="rightStack">
       <section class="panel panel-top panel-scroll-box" id="ruleSourcePanel">
-        <h2>文件</h2>
+        <h2>Tệp</h2>
         <div class="panel-scroll-body">
           <div id="dirSelectors" class="dir-selectors breadcrumb"></div>
 
           <div class="row">
-            <input id="newJsonName" type="text" placeholder="输入新 JSON 名称" />
-            <button id="createJsonBtn" type="button">新增</button>
-            <button id="deleteJsonBtn" type="button" class="danger-btn">删除</button>
+            <input id="newJsonName" type="text" placeholder="Tên tệp JSON mới" />
+            <button id="createJsonBtn" type="button">Thêm</button>
+            <button id="deleteJsonBtn" type="button" class="danger-btn">Xóa</button>
           </div>
         </div>
       </section>
@@ -18,9 +18,9 @@
       <div class="panel-height-splitter" id="rightPanelSplitter" aria-hidden="true"></div>
 
       <section class="panel panel-fill rule-editor-panel" id="ruleEditorPanel">
-        <h2>规则</h2>
+        <h2>Quy tắc</h2>
         <div class="rule-editor-scroll">
-          <label>规则类型
+          <label>Loại quy tắc
             <select id="ruleType"></select>
           </label>
 
@@ -29,12 +29,12 @@
           </div>
 
           <div class="row">
-            <button id="addRuleBtn" type="button">新增</button>
-            <button id="deleteRuleBtn" type="button">删除</button>
-            <button id="refreshRulesBtn" type="button">刷新</button>
+            <button id="addRuleBtn" type="button">Thêm</button>
+            <button id="deleteRuleBtn" type="button">Xóa</button>
+            <button id="refreshRulesBtn" type="button">Làm mới</button>
           </div>
           <div id="ruleSearchBox" class="rule-search-box hidden">
-            <input id="ruleSearchInput" type="text" placeholder="按 itemName 搜索规则项" autocomplete="off" />
+            <input id="ruleSearchInput" type="text" placeholder="Tìm theo tên mục" autocomplete="off" />
           </div>
           <div id="ruleList" class="rule-list"></div>
 
@@ -44,9 +44,9 @@
             <div class="form-grid" id="ruleFields"></div>
 
             <div class="row action-row">
-              <button id="saveImageBtn" type="button" class="hidden">裁剪</button>
-              <button id="saveRulesBtn" type="button">保存</button>
-              <button id="testRuleBtn" type="button" class="hidden">测试</button>
+              <button id="saveImageBtn" type="button" class="hidden">Cắt ảnh</button>
+              <button id="saveRulesBtn" type="button">Lưu</button>
+              <button id="testRuleBtn" type="button" class="hidden">Kiểm tra</button>
             </div>
           </div>
         </div>
@@ -54,7 +54,7 @@
     </aside>
   </div>
   <div class="icon-rail icon-rail-right" id="rightRail">
-    <button type="button" class="rail-btn" data-window="right" data-panel-id="ruleSourcePanel" title="文件">文件</button>
-    <button type="button" class="rail-btn" data-window="right" data-panel-id="ruleEditorPanel" title="规则">规则</button>
+    <button type="button" class="rail-btn" data-window="right" data-panel-id="ruleSourcePanel" title="Tệp">Tệp</button>
+    <button type="button" class="rail-btn" data-window="right" data-panel-id="ruleEditorPanel" title="Quy tắc">Quy tắc</button>
   </div>
 </aside>
