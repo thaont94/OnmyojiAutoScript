@@ -34,9 +34,25 @@ Công cụ [Chú thích ảnh](http://127.0.0.1:22267/tool/annotator) dùng đ�
 
 ## Demon Duel
 
-Mở **Demon Duel** ở thanh bên hoặc truy cập [trợ lý Demon Duel](http://127.0.0.1:22267/tool/demon-duel) sau khi khởi động OAS. Bạn có thể bấm **Thử với dữ liệu mẫu** để xem cách dùng. Các quân A, B, C trong ví dụ chỉ dùng để minh họa.
+Sau khi khởi động OAS, mở **Demon Duel** ở thanh bên hoặc truy cập [trợ lý trên máy của bạn](http://127.0.0.1:22267/tool/demon-duel). Hai thẻ **8 Phân Liệt** và **Bảng riêng** lưu dữ liệu độc lập trong trình duyệt.
 
-### Lấy dữ liệu từ dự án DD trong ChatGPT
+### Chơi 8 Phân Liệt mùa 4
+
+Thẻ [8 Phân Liệt](http://127.0.0.1:22267/tool/demon-duel#8pl) tích hợp sẵn chiến thuật C02 từ DD Master Knowledge Base V1.1. Bạn có thể mở ngay mà không cần nhập tệp.
+
+1. Chọn **Cấp hiện tại** và tổng số **Ấn Phân Liệt** đang sở hữu, kể cả Ấn đã gắn. Chọn **Đang mất nhiều máu** nếu cần ưu tiên củng cố đội hình. Nếu còn dưới hai Ấn, đánh dấu **Đã hết lượt tìm Ấn** khi cần chuyển bài.
+2. Tại **Quân trên sân**, bấm tên từng quân đang đánh rồi chọn số sao. Bấm lại tên trong danh sách phía trên để thêm một bản sao. Chỉ nhập quân đang tham chiến. Nút × đưa một quân ra khỏi sân.
+3. Bấm **+ Ấn** cạnh Huân, SP Bạch Tàng Chủ hoặc Thanh Hành Đăng để ghi nhận Ấn đã gắn. Mục tiêu chuẩn là sáu loại Phân Liệt tự nhiên cùng hai loại mang Ấn khác nhau. Hai bản sao Bạch cùng mang Ấn chỉ đóng góp một loại. Tháo bớt Ấn trước khi giảm tổng số Ấn.
+4. Đọc **Nước đi tiếp theo** và đánh dấu các quân đang bán trong **Chọn quân trong cửa hàng**. Bấm **Đổi lượt cửa hàng** để bỏ lựa chọn cũ. Quân trong cửa hàng chưa được tính là quân trên sân.
+5. Chọn bàn tham khảo vòng 28 hoặc 31 để đối chiếu cách xếp. Ô xanh cho biết đã có quân tương ứng, còn số sao và Ấn trên sơ đồ là của bàn tham khảo. Bấm **Dùng bàn này** nếu muốn thay trạng thái trận bằng ví dụ cấp 9. **Trận mới** chỉ đặt lại thẻ 8 Phân Liệt.
+
+**Ví dụ thực hành.** Ở cấp 7, nhập hai Ấn, thêm Quý và chỉnh lên 2★. Nếu giữ được máu, trợ lý gợi ý tích vàng lên cấp 8 rồi 9. Khi đánh dấu đang mất nhiều máu, ưu tiên sẽ chuyển sang củng cố đội hình. Ở cấp 9, nếu thiếu Diêm Ma, trợ lý gợi ý tìm Diêm Ma 1★ và có thể dùng thêm Quý trong lúc chờ.
+
+Mở **Tra cứu nghiên cứu DD V1.1** để tìm trong 42 ghi nhận và 18 câu hỏi còn mở. Các gợi ý là suy luận chiến thuật, chưa tính giá mua, số vàng, điểm kinh nghiệm hoặc kho dự bị. Hai sơ đồ là bản tái dựng của một trận tại máy chủ Trung Quốc. Hiệu quả trên Global, tỷ lệ dụ Ấn và một số kèo đấu còn cần kiểm chứng.
+
+### Nhập đội hình khác từ dự án DD trong ChatGPT
+
+Chọn **[Bảng riêng](http://127.0.0.1:22267/tool/demon-duel#bang-rieng)**. Bạn có thể bấm **Thử với dữ liệu mẫu** để xem cách dùng. Các quân A, B, C trong ví dụ chỉ dùng để minh họa.
 
 1. Bấm **Sao chép yêu cầu** trong trợ lý hoặc sao chép đoạn bên dưới.
 2. Dán vào một cuộc trò chuyện có tài liệu Demon Duel trong dự án **DD** của bạn trên ChatGPT. Kiểm tra lại bảng trả lời, nhất là số bản sao và các điều kiện bắt buộc.
@@ -50,7 +66,7 @@ Cấp là số nguyên tối thiểu để triển khai đội hình. Liệt kê
 
 Tối thiểu cần hai cột **Đội hình** và **Quân**. Có thể thay **Quân** bằng **Hàng trước** và **Hàng sau**. Công cụ nhận tối đa 100 đội hình trong một bảng 500 KB. Với JSON, dùng một mảng đối tượng có khóa là tên cột. Mỗi tên đội phải khác nhau.
 
-### Theo dõi trận đấu
+### Theo dõi trận với bảng riêng
 
 - Chọn cấp hiện tại. Chọn lần lượt **Quân có**, **Cửa hàng** và **Điều kiện** rồi bấm từng tên bên dưới. Bấm hai lần nếu có hai bản sao. Ô tìm kiếm hỗ trợ gõ không dấu.
 - Các đội được xếp theo số điều kiện còn thiếu, số cấp cần lên, rồi tỷ lệ quân có thể xếp từ kho và cửa hàng. Nhấn tên đội để ghim. Nhấn **Bỏ ghim** để quay lại đội được gợi ý đầu tiên.

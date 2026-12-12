@@ -37,9 +37,11 @@ Xem [hướng dẫn tiếng Việt](README.vi.md) để biết cách tạo cấu
 
 ## Trợ lý Demon Duel
 
-Trong thanh bên OAS, chọn **[Demon Duel](http://127.0.0.1:22267/tool/demon-duel)**. Nhập bảng đội hình từ dự án DD trong ChatGPT, chọn quân đang có và quân trong cửa hàng. Trợ lý sẽ so sánh các phương án, chỉ ra điều kiện còn thiếu và gợi ý quân nên mua. Bạn tự thực hiện các thao tác trong trò chơi.
+Mở **[Demon Duel](http://127.0.0.1:22267/tool/demon-duel)** ở thanh bên OAS. Thẻ **8 Phân Liệt** có sẵn chiến thuật C02 mùa 4 theo DD V1.1. Chọn cấp, số Ấn và quân trên sân để nhận gợi ý về mua quân, nâng sao, giữ máu và chuyển bài. Có thể thử hai bàn cờ tái dựng từ vòng 28 và 31.
 
-[Hướng dẫn lấy bảng từ ChatGPT và sử dụng trong trận](README.vi.md#demon-duel)
+Thẻ **Bảng riêng** vẫn cho phép nhập các đội hình khác từ ChatGPT. Bạn tự thực hiện các thao tác trong trò chơi.
+
+[Hướng dẫn dùng trợ lý Demon Duel](README.vi.md#demon-duel)
 
 ## Tính năng
 

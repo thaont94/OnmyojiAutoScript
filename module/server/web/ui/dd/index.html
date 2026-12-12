@@ -6,15 +6,20 @@
   <meta name="referrer" content="no-referrer">
   <title>Demon Duel · OAS</title>
   <link rel="stylesheet" href="/ui/dd/style.css">
+  <link rel="stylesheet" href="/ui/dd/split.css">
   <script type="module" src="/ui/dd/app.js"></script>
+  <script type="module" src="/ui/dd/split-ui.js"></script>
 </head>
 <body>
   <header><div class="wrap bar">
     <a href="/" class="brand" aria-label="Về bảng điều khiển OAS"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle fill="#c3503c" cx="20" cy="20" r="19"/><path d="M6 11Q20 15 34 11M9 19H31M14 13L12 30M26 13L28 30M20 14V18" stroke="white" stroke-width="2.6" fill="none"/></svg> OAS</a>
     <span class="divider"></span><h1>Demon Duel</h1>
-    <button id="manage" class="right" hidden>Dữ liệu DD</button>
+    <nav class="bar right" aria-label="Chế độ trợ lý">
+      <a id="splitTab" href="#8pl">8 Phân Liệt</a><a id="customTab" href="#bang-rieng">Bảng riêng</a>
+    </nav>
   </div></header>
-  <main class="wrap">
+  <main class="wrap" id="custom" hidden>
+    <button id="manage" class="right" hidden>Dữ liệu DD</button>
     <p id="status" role="status" hidden></p>
     <section id="importer" class="panel">
       <div class="intro">
@@ -69,6 +74,81 @@
         </div>
       </div>
     </div>
+  </main>
+  <main class="wrap" id="split" hidden>
+    <div class="bar title">
+      <div><div class="tag">Mùa 4 · C02 · DD V1.1</div><h2>8 Phân Liệt</h2></div>
+      <button id="newSplit" class="right">Trận mới</button>
+    </div>
+    <p id="splitError" role="alert" hidden></p>
+    <div class="arena">
+      <section class="panel controls">
+        <h3>Tình hình trận đấu</h3>
+        <div class="bar pickers">
+          <label>Cấp hiện tại<select id="splitLevel"></select></label>
+          <label>Ấn Phân Liệt<select id="seals"></select></label>
+        </div>
+        <label class="check"><input type="checkbox" id="losing"> Đang mất nhiều máu</label>
+        <label class="check" id="lastPick"><input type="checkbox" id="exhausted"> Đã hết lượt tìm Ấn</label>
+        <label class="check"><input type="checkbox" id="shield"> Có Bạng Tinh</label>
+        <div class="bar rosterTitle"><h3>Quân trên sân</h3><span class="right badge" id="slotsLeft"></span></div>
+        <p class="hint" id="deployHelp">Bấm tên để thêm một quân. Chỉnh sao và gắn Ấn ngay dưới danh sách.</p>
+        <div id="addPiece" class="chips" aria-label="Thêm quân lên sân"></div>
+        <div id="field"></div>
+        <p class="hint" id="carrierHelp"></p>
+      </section>
+      <div class="plan">
+        <section class="coach" aria-live="polite">
+          <div class="tag">Nước đi tiếp theo · Suy luận (D)</div>
+          <h2 id="decision"></h2>
+          <p id="reason"></p>
+        </section>
+        <section class="panel formation">
+          <div class="score">
+            <div><span>Loại tự nhiên</span><strong id="nativeCount"></strong></div>
+            <div><span>Loại mang Ấn</span><strong id="markedCount"></strong></div>
+            <div><span>Liên kết trên sân</span><strong id="trait"></strong></div>
+          </div>
+          <p id="gap" class="hint"></p>
+          <div class="bar boardTitle">
+            <h3>Bàn tham khảo</h3>
+            <select id="round" class="right" aria-label="Chọn bàn tham khảo">
+              <option value="">Theo số Ấn</option><option value="28">Vòng 28 · 2 Ấn</option><option value="31">Vòng 31 · 3 Ấn</option>
+            </select>
+          </div>
+          <div class="bar boardMeta"><span id="reference"></span><button id="loadExample" class="link right">Dùng bàn này</button></div>
+          <div class="board" id="diagram"></div>
+          <p class="hint">Ô xanh đánh dấu quân đã có. Sao và dấu Ấn thuộc bàn tái dựng, có thể khác thực tế. Bấm ô còn thiếu để thêm quân 1★ lên sân.</p>
+          <div id="flex" class="note"></div>
+        </section>
+        <details class="panel trading" open>
+          <summary>Chọn quân trong cửa hàng</summary>
+          <div id="shopList" class="chips"></div>
+          <p id="shopResult"></p>
+          <button id="clearShop" class="link" hidden>Đổi lượt cửa hàng</button>
+        </details>
+        <details class="panel guide">
+          <summary>Ưu tiên nâng sao và ngự hồn</summary>
+          <div id="unitNotes"></div>
+          <p class="hint">Ưu tiên Phá Thế, Cuồng Cốt hoặc Võng Thiết cho sát thương. Bức Dực tùy kèo. Dùng Hỏa Linh và Chiêu Tài để cấp hỏa, Bạng Tinh để tạo khiên, Mộc Mị để hạn chế hỏa đối thủ.</p>
+        </details>
+        <details class="panel guide">
+          <summary>Đối thủ và nhịp lên cấp</summary>
+          <label for="opponent">Đội hình đối thủ</label>
+          <select id="opponent"></select><p id="counter"></p>
+          <div id="phases"></div>
+        </details>
+      </div>
+    </div>
+    <details class="panel research" id="research">
+      <summary>Tra cứu nghiên cứu DD V1.1</summary>
+      <p>Nguồn dữ liệu mùa 4 tại máy chủ Trung Quốc. Một số cơ chế có thể khác trên Global. Hai bàn cờ được tái dựng từ vòng 28 và 31 của một trận.</p>
+      <p class="hint">A · Hình ảnh trò chơi &nbsp; B · Lời hướng dẫn &nbsp; C · Quan sát trận &nbsp; D · Suy luận &nbsp; E · Chưa kiểm chứng</p>
+      <input type="search" id="lookup" placeholder="Tìm theo từ khóa hoặc mã, ví dụ PL-011" aria-label="Tìm trong nghiên cứu">
+      <select id="scope" aria-label="Nhóm dữ liệu"><option value="facts">42 ghi nhận</option><option value="open">18 vấn đề còn mở</option></select>
+      <div id="results"></div>
+    </details>
+    <p class="hint footer">Trợ lý dùng tình huống bạn nhập và lưu trận trong trình duyệt. Bạn tự thao tác trong trò chơi. Các gợi ý chưa tính vàng, giá mua, quân dự bị hay xác suất thắng.</p>
   </main>
 </body>
 </html>
