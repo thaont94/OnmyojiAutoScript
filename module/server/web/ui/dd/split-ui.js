@@ -32,15 +32,16 @@ try {
 } catch { warn("Không đọc được bộ nhớ của trình duyệt."); }
 
 function route() {
-  const custom = location.hash === "#bang-rieng";
-  const live = location.hash === "#truc-tiep";
-  $("live").hidden = !live;
-  $("liveTab").setAttribute("aria-current", live ? "page" : "false");
-  $("split").hidden = custom || live;
-  $("custom").hidden = !custom;
-  $("splitTab").setAttribute("aria-current", custom || live ? "false" : "page");
-  $("customTab").setAttribute("aria-current", custom ? "page" : "false");
-  document.title = (live ? "Trực tiếp" : custom ? "Bảng riêng" : "8 Phân Liệt") + " · Demon Duel · OAS";
+  const pages = [
+    ["#mua-4","season","Mùa 4"], ["#truc-tiep","live","Trực tiếp"],
+    ["#8pl","split","8 Phân Liệt"], ["#bang-rieng","custom","Bảng riêng"]
+  ];
+  const active = pages.find(([key]) => key === location.hash) || pages[0];
+  for (const page of pages) {
+    $(page[1]).hidden = page !== active;
+    $(page[1]+"Tab").setAttribute("aria-current",page === active ? "page" : "false");
+  }
+  document.title = active[2] + " · Demon Duel · OAS";
   window.scrollTo(0, 0);
 }
 function save() {

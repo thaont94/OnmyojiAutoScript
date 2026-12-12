@@ -37,7 +37,9 @@ Xem [hướng dẫn tiếng Việt](README.vi.md) để biết cách tạo cấu
 
 ## Trợ lý Demon Duel
 
-Mở **Demon Duel → [Trực tiếp](http://127.0.0.1:22267/tool/demon-duel#truc-tiep)** trong Chrome hoặc Edge. Bấm **Đọc cửa sổ game** và chọn cửa sổ Onmyoji hoặc giả lập. Trợ lý tự đọc chữ và số trên màn hình để gợi ý nước đi mà không cần nhập từng lượt. Bấm **Cửa sổ nổi** để xem gợi ý khi chơi nếu trình duyệt hỗ trợ.
+Thẻ [Mùa 4](http://127.0.0.1:22267/tool/demon-duel#mua-4) tích hợp DD Master Knowledge Base V1.2. Xem 10 đội hình C01–C10, 19 sơ đồ gốc và hai bàn bổ sung của C02. Chọn tài nguyên để so sánh hướng chơi hoặc tra cứu cách chuyển bài, nâng sao, xếp cờ, ngự hồn và 107 thuật ngữ Việt, Global, Trung.
+
+Mở **Demon Duel → [Trực tiếp](http://127.0.0.1:22267/tool/demon-duel#truc-tiep)** trong Chrome hoặc Edge. Giữ **Tự chọn · Mùa 4**, bấm **Đọc cửa sổ game** và chọn cửa sổ Onmyoji hoặc giả lập. Trợ lý tự đọc chữ và số trên màn hình để gợi ý nước đi mà không cần nhập từng lượt. Bấm **Cửa sổ nổi** để xem gợi ý khi chơi nếu trình duyệt hỗ trợ.
 
 Tính năng đang thử nghiệm. OAS xử lý ảnh ngay trên máy của bạn. Quân chỉ hiện hình và Ấn chỉ hiện biểu tượng có thể bị bỏ sót. Bạn tự mua quân và điều khiển trận đấu.
 

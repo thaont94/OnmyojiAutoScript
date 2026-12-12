@@ -1,13 +1,21 @@
 import {currentTeams} from "./app.js";
 import {LiveTracker, readLabels, liveAdvice} from "./live-model.js";
 
+import {teams as seasonTeams} from "./season-data.js";
+import {resources, seasonAdvice} from "./season.js";
+import {profile} from "./season-ui.js";
+
 const $ = id => document.getElementById(id);
 const tracker = new LiveTracker();
 const frame = $("frame"), video = $("stream");
 const ctx = frame.getContext("2d", {alpha:false});
-const fields = {level:"Cấp", round:"Vòng", hp:"HP", gold:"Vàng", seals:"Ấn Phân Liệt", split:"Liên kết PL"};
+const fields = {level:"Cấp", round:"Vòng", hp:"HP", gold:"Vàng", seals:"Ấn Phân Liệt", blades:"Ấn Đoạn Nhận", split:"Liên kết PL"};
 let session = null;
 let floating = null;
+const pinGroup = document.createElement("optgroup");
+pinGroup.label = "Theo dõi một đội hình";
+for (const t of seasonTeams) pinGroup.append(new Option(t.id+" · "+t.name,t.id));
+$("strategy").append(pinGroup);
 
 function textNode(tag, text, doc = document) {
   const element = doc.createElement(tag);
@@ -29,7 +37,7 @@ function mini() {
     textNode("h2", $("liveTitle").textContent, d), textNode("p", $("liveTip").textContent, d),
     ...[...$("liveBuys").children].map(row => textNode("strong", row.textContent, d)));
 }
-function show(title, tip, sample = {}, hints = []) {
+function show(title, tip, sample = {}, hints = [], plan = null) {
   $("liveTitle").textContent = title;
   $("liveTip").textContent = tip;
   $("metrics").replaceChildren(...Object.entries(fields).map(([key, label]) => {
@@ -41,6 +49,20 @@ function show(title, tip, sample = {}, hints = []) {
   for (const [key,id] of [["field","liveField"],["shop","liveShop"]]) {
     $(id).replaceChildren(...(sample[key] || []).map(u =>
       textNode("span", u.name + (u.stars ? " " + u.stars + "★" : "") + (u.seal ? " · Ấn" : ""))));
+  }
+  const notes = {mountain:"Chu Ấn Thất Giác Sơn · chưa rõ lượt", bladeSeen:"Ấn Đoạn Nhận · chưa rõ số lượng"};
+  const labels = (sample.resources || []).map(k => resources[k] || notes[k]);
+  for (const trait of sample.traits || []) labels.push("Hệ " + trait);
+  $("liveResources").replaceChildren(...labels.map(n => textNode("span",n)));
+  $("liveReference").hidden = !plan;
+  const ref = plan ? plan.team.id + plan.board.name : "";
+  if ($("referenceBody").dataset.ref !== ref) {
+    $("referenceBody").dataset.ref = ref;
+    $("referenceBody").replaceChildren();
+    if (plan) {
+      $("referenceTitle").textContent = "Bàn tham khảo · " + plan.team.id + " · " + plan.team.name;
+      profile($("referenceBody"),plan);
+    }
   }
   $("liveBuys").replaceChildren(...hints.map(text => textNode("p",text)));
   mini();
@@ -93,10 +115,10 @@ function newSession(type) {
   const custom = $("strategy").value === "custom";
   const teams = custom ? currentTeams() : [];
   if (custom && !teams.length) {
-    error("Hãy nhập đội hình trong Bảng riêng hoặc chọn chiến thuật 8 Phân Liệt.");
+    error("Hãy nhập đội hình trong Bảng riêng hoặc chọn Tự chọn · Mùa 4.");
     return null;
   }
-  session = {type, teams, abort:new AbortController(), failures:0};
+  session = {type, teams, strategy:$("strategy").value, abort:new AbortController(), failures:0};
   status("Đang kết nối");
   actions(true);
   $("pauseMedia").textContent = "Tạm dừng video";
@@ -132,12 +154,14 @@ function processResult(active, result, ms) {
     "Dấu — là chưa rõ. Những quân chỉ hiện hình có thể bị bỏ sót.";
   status(still ? "Ảnh tĩnh" : video.paused ? "Đã tạm dừng" : "Đang đọc",true);
   if (!state.visible) {
-    if (state.reason === "spectator") waiting("Đang xem đối thủ");
+    if (state.reason === "choice") waiting("Đang chọn phù chú, chờ xác nhận tài nguyên");
+    else if (state.reason === "spectator") waiting("Đang xem đối thủ");
     else if (state.reason === "checking") waiting("Đang đối chiếu khung hình");
     else waiting("Chưa nhận ra thông tin trận");
   } else {
-    const {title, text, hints} = liveAdvice(state,active.teams);
-    show(title,text,state,hints);
+    const guide = ["split","custom"].includes(active.strategy) ? liveAdvice(state,active.teams) :
+      seasonAdvice(state,active.strategy === "auto" ? "" : active.strategy);
+    show(guide.title,guide.text,state,guide.hints,guide.plan);
   }
   clearTimeout(active.expiry);
   if (!still) active.expiry = setTimeout(() => {

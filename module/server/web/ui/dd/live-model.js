@@ -2,6 +2,8 @@
 import {fold, recommend} from "./model.js";
 import {advice, carriers, inspectField, shopHints, units} from "./split.js";
 
+import {terms, synonyms} from "./season-data.js";
+
 const aliases = {
   shiki: ["Shiki", "季"],
   // OCR sometimes drops a glyph in these longer names or reads "Vĩ" as "VT".
@@ -22,11 +24,33 @@ const byPosition = (a,b) => a.y - b.y || a.x - b.x;
 const shopTag = /^(?:shop|store|recruit|refresh|reroll|cuahang|doiluot|lammoi|商店|刷新|招募|锁定|鎖定)\d*$/;
 const fieldTag = /^(?:board|myteam|yourteam|trensan|quantrensan|sandau|上阵|上陣|我方|己方)$/;
 const otherTag = /^(?:bench|reserve|enemy|opponent|dub[iy]|doithu|备战区|候补|对方|敵方|敌方)$/;
-const emblem = "(?:split(?:emblem|crest|seal)|(?:emblem|crest|seal)(?:of)?split|anphanliet|anpl|分裂(?:纹章|紋章|印记)|(?:纹章|紋章)分裂)";
+const emblem = "(?:split(?:emblem|crest|seal)|(?:emblem|crest|seal)(?:of)?split|an(?:chuong)?phanliet|anpl|分裂(?:纹章|紋章|印记)|(?:纹章|紋章)分裂)";
 const sealCount = new RegExp("^(?:" + emblem + "[x×]?([0-9])|([0-9])[x×]?" + emblem + ")$");
 const sealSuffix = new RegExp("(?:[+]?(" + emblem + "|pl))$");
 const starText = /([123])(?:[★☆✩*]|sao|stars?|星)|([★☆✩*]{1,3})/;
+const blade = "(?:an(?:chuong)?doannhan|andn|锻刃纹章|鍛刃紋章|纹章锻刃|bladeemblem)";
+const singleBlade = new RegExp("^"+blade+"$");
+const resourceKeys = {
+  six:/^(?:lucdaochuan|chuanlucdao|六道朱印|朱印六道)$/,
+  bird:/^(?:chuyenvu(?:chim|cohoachdieu)|(?:cohoachdieu|ubume)chuyenvu|姑获鸟专武|专武姑获鸟|ubumeexclusive)$/,
+  chase:/^(?:truykichchuan|chuantruykich|追击朱印|朱印追击)$/,
+  sea:/^(?:an(?:chuong)?haiquoc|anhq|海国纹章|纹章海国|sealandemblem)$/,
+  fish:/^(?:chuyenvu(?:ca|kimnguco)|kimngucochuyenvu|金鱼姬专武|专武金鱼姬|kingyoexclusive)$/,
+  first:/^(?:thatgiacsonchuanlandau|chuanthatgiacsonlandau|首选七角山朱印|七角山朱印首次)$/,
+  mountain:/^(?:thatgiacsonchuan|chuanthatgiacson|七角山朱印|朱印七角山)$/,
+  river:/^(?:an(?:chuong)?hoangxuyen|anhx|荒川纹章|纹章荒川|arakawaemblem)$/,
+  fire:/^(?:hoalinh|火灵|azurebasan)$/,
+  sprite:/^(?:bangtinh|蚌精|seasprite)$/
+};
+const traitNames = new Map();
+for (const [zh,vi] of terms.slice(48,65)) {
+  const label = vi.split(" (")[0];
+  traitNames.set(zh,label);
+  traitNames.set(compact(label),label);
+}
 const numberLabels = [
+  ["blades",new RegExp("^(?:" + blade + "[x×]?([0-9])|([0-9])[x×]?" + blade + ")$"),9],
+  ["round",/^(\d{1,2})回目[x×a]{0,4}$/,99],
   ["level", /^(?:(?:lv|lvl|level|cap|等级|等級|人口)0?(10|[1-9])|(10|[1-9])(?:级|級))$/,10],
   ["round", /^(?:(?:round|vong|回合|轮次|輪次)0?(\d{1,2})|第(\d{1,2})(?:回合|轮|輪))$/,99],
   ["hp", /^(?:(?:hp|mau|sinhmenh|血量|生命值?)(\d{1,3})(?:%|\/100)?|(\d{1,3})hp)$/,100],
@@ -40,16 +64,26 @@ function lexicon(teams) {
   for (const [id, list] of Object.entries(aliases)) {
     for (const alias of [units[id],...list]) names.set(compact(alias), {id,name:units[id]});
   }
+  // The glossary starts with shikigami, then traits and equipment. Keep SP variants distinct.
+  for (const [zh,vi,en] of terms.slice(0,48)) {
+    const name = vi.split(" (")[0];
+    const entry = names.get(compact(name)) || {name};
+    for (const label of [zh,name,en]) names.set(compact(label),entry);
+  }
+  for (const [alias,name] of Object.entries(synonyms)) {
+    if (names.has(compact(name))) names.set(compact(alias),names.get(compact(name)));
+  }
   // Match exact names only. Never resolve a custom team's accent collision arbitrarily.
   const custom = new Map();
   for (const name of new Set(teams.flatMap(t => t.units))) {
     const key = compact(name);
     if (!key) continue;
     if (custom.has(key)) { custom.set(key,null); continue; }
-    const id = names.get(key)?.id;
+    const original = names.get(key);
+    const id = original?.id;
     const unit = {id, name};
     custom.set(key,unit);
-    if (id) for (const [k, v] of names) if (v.id === id) names.set(k, unit);
+    if (original) for (const [k,v] of names) if (v.name === original.name) names.set(k, unit);
   }
   for (const [key,value] of custom) names.set(key,value);
   return names;
@@ -75,14 +109,21 @@ function region(line, anchors, offers) {
 }
 
 export function readLabels(raw, teams = []) {
-  const lines = raw.filter(l => l.score >= .72 && l.text.trim())
+  const lines = raw.filter(l => l.text.trim() && (l.score >= .72 ||
+    (l.score >= .68 && l.y < .2 && l.x > .3 && l.x < .65 && /^\d{1,2}回目[XA×]{0,4}$/i.test(l.text))))
     .map(l => ({...l, key:compact(l.text)})).sort(byPosition);
   const names = lexicon(teams);
   const field = [], shop = [], anchors = [], candidates = [], hits = [];
-  const metrics = {level:null,round:null,hp:null,gold:null,seals:null,split:null};
+  const metrics = {level:null,round:null,hp:null,gold:null,blades:null,seals:null,split:null};
   const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
   let title = false, shield = false;
-  const items = [];
+  const items = [], resources = new Set(), traits = new Set();
+  const choice = lines.some(l => /^(?:chonphuchu|chonmottrongba|selectaugment|chooseanaugment|选择符咒|符咒选择|选择纹章)$/.test(l.key));
+  if (choice) return {visible:false,reason:"choice"};
+  // V1.2 p.39 shows the stage next to the XP button, plus a strip of trait thresholds.
+  // A displayed 2/4/6/8 ladder never proves which tier is active.
+  const classic = lines.some(l => l.key === "购买经验" && l.x < .3 && l.y > .65);
+  const grades = ["一","二","三","四","五","六","七","八","九","十"];
   const itemNames = new Map(teams.flatMap(t => t.needs).map(n => [compact(n),n]));
   for (const l of lines) {
     const k = l.key;
@@ -102,6 +143,18 @@ export function readLabels(raw, teams = []) {
       }
     }
     if (/^(?:seasprite|bangtinh|蚌精)$/.test(k)) shield = true;
+    if (!adjacent && singleBlade.test(k)) {
+      resources.add("bladeSeen");
+      hits.push(l);
+    }
+    if (classic && l.x < .3 && l.y > .65 && /^[一二三四五六七八九十]阶$/.test(k)) {
+      values.level.add(grades.indexOf(k[0])+1);
+      hits.push(l);
+    }
+    if (l.x < .22 && traitNames.has(k)) { traits.add(traitNames.get(k)); hits.push(l); }
+    for (const [key,pattern] of Object.entries(resourceKeys)) {
+      if (pattern.test(k)) { resources.add(key); hits.push(l); }
+    }
     if (itemNames.has(k)) items.push(itemNames.get(k));
     const star = k.match(starText);
     const label = k.replace(starText,"");
@@ -109,7 +162,7 @@ export function readLabels(raw, teams = []) {
     const n = label.replace(sealSuffix,"");
     if (!n) continue;
     const unit = names.get(n);
-    if (!unit) continue;
+    if (!unit || (classic && (l.x > .83 || l.x < .2))) continue;
     const stars = star || neighbor(l,lines,/^(?:[123][★☆星*]|[★☆*]{1,3})$/)?.match(starText);
     candidates.push({...l, ...unit, uncertain:n.length === 1 && l.score < .93, stars:stars ? Number(stars[1] || stars[2].length) : null,
       seal:marked && carriers.includes(unit.id)});
@@ -126,7 +179,7 @@ export function readLabels(raw, teams = []) {
   // Require an independent HUD cue and at least two aligned, unstarred card names.
   const hud = title || metrics.round !== null || metrics.level !== null || metrics.split !== null;
   if (hud && !anchors.some(a => a.area === "other")) {
-    const row = candidates.filter(c => c.y > .11 && c.y < .41 && !c.stars && !c.uncertain);
+    const row = candidates.filter(c => c.y > .11 && c.y < (classic ? .48 : .41) && !c.stars && !c.uncertain);
     for (const c of row) {
       if (row.some(o => Math.abs(c.x-o.x) > .07 && Math.abs(c.y-o.y) < .025)) shops.push(c);
     }
@@ -150,12 +203,13 @@ export function readLabels(raw, teams = []) {
   }
   const count = Object.values(metrics).filter(n => n !== null).length;
   const pieces = field.length + shop.length;
-  const visible = count >= 2 || (title && count) || (pieces && (count || anchors.length || shops.length || title));
+  const visible = count >= 2 || (count > 0 && (title || resources.size > 0 || (classic && traits.size >= 2))) ||
+    (pieces > 0 && Boolean(count || anchors.length || shops.length || title));
   if (!visible) return {visible:false,reason:"unreadable"};
   if (field.length > (metrics.level ?? 10)) field.length = 0;
   const total = metrics.seals;
   if (total !== null && field.filter(u => u.seal).length > total) metrics.seals = null;
-  return {visible:true, ...metrics, shield, items, field, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
+  return {visible:true, ...metrics, shield, items, resources:[...resources], traits:[...traits], field, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
 }
 
 const fingerprint = a => JSON.stringify(a);
@@ -177,11 +231,11 @@ export class LiveTracker {
     this.time = now;
     if (!prev) return {visible:false, reason:"checking"};
     const state = {...next};
-    const counters = ["level","round","hp","gold","seals","split"];
+    const counters = ["level","round","hp","gold","blades","seals","split"];
     for (const key of counters) {
       if (next[key] !== prev[key]) state[key] = null;
     }
-    for (const key of ["field","shop","items"]) {
+    for (const key of ["field","shop","items","resources","traits"]) {
       const known = new Map();
       for (const v of prev[key]) known.set(fingerprint(v),(known.get(fingerprint(v)) || 0) + 1);
       state[key] = next[key].filter(v => {

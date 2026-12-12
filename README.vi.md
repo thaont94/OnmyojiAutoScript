@@ -36,15 +36,40 @@ Công cụ [Chú thích ảnh](http://127.0.0.1:22267/tool/annotator) dùng đ�
 
 Sau khi khởi động OAS, mở **Demon Duel** ở thanh bên hoặc truy cập [trợ lý trên máy của bạn](http://127.0.0.1:22267/tool/demon-duel). Hai thẻ **8 Phân Liệt** và **Bảng riêng** lưu dữ liệu độc lập trong trình duyệt.
 
+### Chọn đội hình mùa 4
+
+Thẻ [Mùa 4](http://127.0.0.1:22267/tool/demon-duel#mua-4) mở mặc định. Chọn số Ấn, cấp và các tài nguyên đang có để thử các hướng chơi. Bấm tên đội để xem cả phương án còn thiếu điều kiện. Dùng **Quay lại gợi ý** để bỏ lựa chọn đó. Các lựa chọn thử này không được đưa vào phiên đọc màn hình.
+
+| Mã | Hướng chơi | Khi nào nên cân nhắc |
+| --- | --- | --- |
+| C01 | Quý Hắc Hồ | Không cần Ấn đặc thù. Giữ cấp 7 nếu thiếu Hỏa Linh. |
+| C02 | 8 Phân Liệt | Hai Ấn Phân Liệt. Ưu tiên Quý 2★ trước khi tăng cấp. |
+| C03 | Lục Đạo Tiên Nhân | Có Lục Đạo Chu Ấn. Chuyển dần từ C01. |
+| C04 | Cô Hoạch Điểu | Có chuyên vũ chim hoặc Truy Kích Chu Ấn. |
+| C05 | Hải Điểu | Cần cả chuyên vũ chim và Ấn Hải Quốc. Thiếu Ấn thì cân nhắc C04. |
+| C06 | Kim Ngư Cơ chuyên vũ | Có chuyên vũ cá. Đổi giữa Hàn Dị và Hỏa Dị theo quân và nguồn Quỷ Hỏa. |
+| C07 | Thất Giác Sơn | Nhận Chu Ấn ngay lần chọn đầu. Ưu tiên Nhất Mục Liên 3★. |
+| C08 | 6 Đoạn Nhận | Một Ấn Đoạn Nhận cho Hắc Đồng Tử. |
+| C09 | 8 Đoạn Nhận | Hai Ấn Đoạn Nhận. Giữ A Tu La 1★ để hiến tế. |
+| C10 | Hoang Xuyên | Nên có Ấn Hoang Xuyên. Cân nhắc chi phí nâng nhiều quân ở cấp 8. |
+
+Chọn biến thể phía trên bàn cờ để xem 12 ô. Ô xanh chỉ chủ lực trong sơ đồ mẫu. Hai hàng được đọc từ trái sang phải, thứ tự hành động có thể khác thứ tự ô. Mở **Nâng sao và phân bổ ngự hồn** hoặc **Vận hành, cơ chế và đối đầu** ngay dưới sơ đồ. C10 chưa có bảng ngự hồn cố định.
+
+**Tra cứu kiến thức** hỗ trợ tìm không dấu, tên Global, tiếng Trung và mã đội. Phần này có 20 mục hướng dẫn và nghiên cứu, 107 thuật ngữ, 40 đề xuất kiểm nghiệm, 53 mốc video, 42 ghi nhận và 18 câu hỏi bổ sung về C02. Xem mục 03 về kinh tế, 15–16 về chỉ số và giả định, 17 về ngự hồn và 18 về đối đầu. Hạng sức mạnh giả định đội đã hoàn thiện. Các mô hình, giả thuyết và câu hỏi mở không phải kết quả đo tỷ lệ thắng.
+
+Dữ liệu lấy từ **DD Master Knowledge Base V1.2 – Full S4** của FakeChampion’s Project (12/12/2026) và bản [DD Tactics](https://github.com/thaont94/dd-tactics) trùng mã tệp `9be5d866e4b13e12b3173acae890c815c20cc5ea` ghi ở trang 3. Có 19 biến thể gốc cùng hai bàn tái dựng ở vòng 28 và 31. Frost và Mt. Oe mới có ghi chú đối đầu. Bản này chưa có đủ dữ liệu để dựng đội cho hai hướng đó.
+
 ### Tư vấn trực tiếp bằng cách đọc màn hình
 
 1. Sau khi cập nhật dự án, khởi động lại OAS bằng `start-vi.bat`. Mở [Demon Duel → Trực tiếp](http://127.0.0.1:22267/tool/demon-duel#truc-tiep) trong Chrome hoặc Edge trên cùng máy tính. Bạn cũng có thể bấm **Đọc màn hình** ở thẻ **8 Phân Liệt**.
-2. Giữ lựa chọn **8 Phân Liệt** để dùng chiến thuật có sẵn hoặc chọn **Bảng riêng** nếu đã nhập danh sách đội hình của bạn.
+2. Giữ **Tự chọn · Mùa 4** để trợ lý so sánh 10 đội. Bạn cũng có thể chọn một mã C01–C10, **8 Phân Liệt · chuyên sâu** hoặc **Bảng riêng** trước khi chia sẻ.
 3. Bấm **Đọc cửa sổ game**. Trong hộp thoại của trình duyệt, chọn riêng cửa sổ Onmyoji hoặc giả lập rồi cho phép chia sẻ. Trình duyệt yêu cầu chọn lại nguồn hình mỗi khi bắt đầu phiên mới.
 4. Giữ cửa sổ game nằm ngang và không thu nhỏ xuống thanh tác vụ. Trợ lý tự cập nhật gợi ý, danh sách quân và chỉ số. Bạn không cần nhập trạng thái trận. Bật **Đánh dấu vùng đã đọc** để kiểm tra chữ được nhận ra. Nếu có nút **Cửa sổ nổi**, bấm để xem gợi ý bên cạnh game.
 5. Bấm **Dừng đọc**, ngừng chia sẻ trong trình duyệt hoặc chuyển sang thẻ trợ lý khác để kết thúc. Muốn thử với trận đã quay, chọn **Mở ảnh hoặc video**. Ảnh tĩnh chỉ được đọc một lần.
 
-**Cách đọc kết quả.** OAS dùng OCR để nhận dạng chữ và số, thường thử đọc khoảng một lần mỗi giây tùy cấu hình máy. Khi xem trực tiếp hoặc phát video, một giá trị phải xuất hiện trong hai lần đọc liên tiếp mới được hiển thị. Dấu **—** nghĩa là chưa rõ. Số Ấn và mốc liên kết Phân Liệt được tính riêng. Với chiến thuật 8 Phân Liệt, trợ lý ưu tiên giữ máu khi HP còn tối đa 20 hoặc trong 12 giây sau khi phát hiện HP giảm ít nhất 10 điểm. Đây là ngưỡng thử nghiệm.
+**Cách đọc kết quả.** OAS dùng OCR để nhận dạng chữ và số, thường thử đọc khoảng một lần mỗi giây tùy cấu hình máy. Khi xem trực tiếp hoặc phát video, một giá trị phải xuất hiện trong hai lần đọc liên tiếp mới được hiển thị. Dấu **—** nghĩa là chưa rõ. Số Ấn và mốc liên kết Phân Liệt được tính riêng. Với các đội hình có sẵn, trợ lý ưu tiên giữ máu khi HP còn tối đa 20 hoặc trong 12 giây sau khi phát hiện HP giảm ít nhất 10 điểm. Đây là ngưỡng thử nghiệm.
+
+**Vì sao gợi ý đổi đội?** Trợ lý ưu tiên điều kiện đã đọc, so sánh chủ lực, số quân khớp và quân trong cửa hàng. Khi có đủ tài nguyên, C05 được ưu tiên hơn C04 và C09 hơn C08. Nếu chỉ thấy tên hệ hoặc vài quân, dòng **Kiểm tra** nhắc bạn đối chiếu điều kiện trước khi theo bài. Các nhãn đang hiển thị có thể là phần thưởng chưa chọn. Khi một nhãn biến mất, trợ lý không tự giữ lại tài nguyên từ ảnh cũ. Mở **Bàn tham khảo** để xem sơ đồ và ngự hồn ngay trong thẻ Trực tiếp.
 
 **Giới hạn nhận diện.** Bản thử nghiệm dựa vào tên quân, nhãn chỉ số và vị trí chữ. Ví dụ, trợ lý có thể đọc `Lv. 8`, `HP 42` hoặc `Shiki 2★`. Chữ nhỏ, hiệu ứng che khuất hoặc bố cục cửa hàng khác có thể làm kết quả sai. Trợ lý chưa nhận diện được quân chỉ hiện mô hình 3D hay Ấn chỉ hiện biểu tượng. Hãy đối chiếu danh sách quân trên sân và trong cửa hàng trước khi mua.
 
