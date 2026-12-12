@@ -2,140 +2,115 @@
 
 # OnmyojiAutoScript
 
-**[Tiếng Việt · Hướng dẫn cài đặt và mở bảng điều khiển](README.vi.md)**
+**Tự động hóa nhiệm vụ trong Âm Dương Sư (Onmyoji)**
 
-<br>
+Windows · Python 3.10 (64 bit) · [Giấy phép GNU GPL v3](LICENSE)
 
-<div>
-    <img alt="python" src="https://img.shields.io/badge/python-3.10-%233776AB?logo=python">
-</div>
-<div>
-    <img alt="platform" src="https://img.shields.io/badge/platform-Windows-blueviolet">
-</div>
-<div>
-    <img alt="license" src="https://img.shields.io/github/license/runhey/OnmyojiAutoScript">
-    <img alt="GitHub repo size" src="https://img.shields.io/github/repo-size/runhey/OnmyojiAutoScript">
-    <img alt="GitHub all releases" src="https://img.shields.io/github/downloads/runhey/OnmyojiAutoScript/total">
-    <img alt="stars" src="https://img.shields.io/github/stars/runhey/OnmyojiAutoScript?style=social">
-</div>
-<br>
-
-阴阳师自动化脚本 
-
-一键托管
-
-
-### [文档](https://www.onmyojiautoscript.cn/)
-
-#### 主仓库: [https://github.com/runhey/OnmyojiAutoScript](https://github.com/runhey/OnmyojiAutoScript)
+**[Tải bản tiếng Việt (.zip)](https://github.com/thaont94/OnmyojiAutoScript/archive/refs/heads/dev.zip)** · **[Hướng dẫn cài đặt](README.vi.md)** · [Mã nguồn gốc](https://github.com/nearaura/OnmyojiAutoScript)
 
 </div>
 
-阴阳师，作为一个手游，已经进入了生命周期的晚期。从现在到关服的这段时间里，请减少花费在阴阳师上的时间，把一切都交给 OAS。
+OnmyojiAutoScript (OAS) giúp bạn lên lịch cho các nhiệm vụ lặp lại trong game. Trên bảng điều khiển tiếng Việt, bạn có thể chọn nhiệm vụ, đặt giờ chạy và theo dõi tiến độ của từng cấu hình.
 
+## Cài đặt và mở bảng điều khiển
 
-## 临时仓库
+Nếu máy đã có môi trường OAS, hãy mở [`start-vi.bat`](start-vi.bat) trong thư mục dự án rồi chuyển đến bước 3.
 
-2026.11.08 runhey 账号被 github 禁掉了。不知名原因、没有邮件通知，在申诉成功之前暂时使用当前备份仓库：
+1. Cài Python 3.10 bản 64 bit trên Windows. Tải và giải nén [mã nguồn nhánh `dev`](https://github.com/thaont94/OnmyojiAutoScript/archive/refs/heads/dev.zip).
+2. Mở PowerShell trong thư mục chứa `server.py` rồi lần lượt chạy các lệnh sau.
 
-https://github.com/nearaura/OnmyojiAutoScript
+   ```powershell
+   py -3.10 -m venv .venv
+   .\.venv\Scripts\python.exe -m pip install "setuptools<81" -r requirements.txt
+   .\start-vi.bat
+   ```
 
-国内镜像仓库，一直都挺稳定的：
+3. Khi máy chủ sẵn sàng, mở [http://127.0.0.1:22267/](http://127.0.0.1:22267/) trên cùng máy. Giữ cửa sổ lệnh mở trong lúc sử dụng.
+4. Vào **Thiết lập → Kịch bản** để chọn thiết bị. Trong **Thiết lập trò chơi**, chọn chủ đề khớp với giao diện trong game.
+5. Tìm nhiệm vụ, mở **Lịch chạy**, bật nhiệm vụ và đặt giờ. Về **Tổng quan** rồi bấm **Bắt đầu**. Bấm **Dừng** khi muốn ngừng chạy.
 
-https://gitcode.com/OnmyojiAutoScript/OnmyojiAutoScript
+> **Giờ máy chủ (UTC+8) sớm hơn giờ Việt Nam một tiếng.** Để chạy lúc 08:00 ở Việt Nam, hãy đặt lịch lúc 09:00 trong OAS.
 
-https://gitee.com/runheng/OnmyojiAutoScript
+Những lần sau, bạn chỉ cần mở `start-vi.bat` rồi truy cập lại bảng điều khiển. Hãy giữ địa chỉ `127.0.0.1` vì API điều khiển của OAS không yêu cầu đăng nhập.
 
-## 功能 Features
+Xem [hướng dẫn tiếng Việt](README.vi.md) để biết cách tạo cấu hình, đổi ngôn ngữ giao diện Qt và cập nhật mà vẫn giữ bản Việt hóa. [OASX](https://github.com/nearaura/OASX) là ứng dụng riêng và chưa được Việt hóa trong dự án này.
 
-- **日常任务**: 悬赏封印、小猫咪、小杂签到、金币妖怪、年兽、花合战、地鬼、封魔、御魂整理
-- **每周相关**: 真蛇、秘闻竞速、神秘商店、搜刮商店、斗技、每周小杂事
-- **阴阳寮**: 结界上卡、结界蹭卡、结界突破、寮突破、狩猎战、集体任务、道馆
-- **御魂副本**: 八岐大蛇、业原火、日轮之城、永生之海、六道之门
-- **肝帝专属**: 探索、契灵、御灵、觉醒副本、石距、百鬼夜行
-- **限时活动**: 每期爬塔、超鬼王、对弈竞猜、花车巡游、智力答题
+## Tính năng
 
-### 显著特点 
-- **全部任务**: 你能想到的没有想到的都有，一条龙给你解放双手（该画饼画饼，该挖坑挖坑）
-- **无缝衔接**: 时间管理大师，优异的任务调度系统，无缝寄养，无缝执行任务
-- **装饰可选**: 全部初始皮肤是什么鬼，这里支持你喜欢的庭院、主题等等，[详细说明](https://github.com/runhey/OnmyojiAutoScript/issues/180)
-- **百鬼夜行**: 利用AI来智能撒豆子，模型包含所有式神，[效果展示](https://www.onmyojiautoscript.cn/docs/user-manual/hyakkiyakou)
+| Nhóm nhiệm vụ | Hoạt động tiêu biểu |
+| --- | --- |
+| Hằng ngày | Phong Ấn Truy Nã, chăm sóc thú cưng, điểm danh, Yêu Quái Vàng, Niên Thú, Hoa Hợp Chiến, Quỷ Vương Khu Vực, Phùng Ma Chi Thời và dọn ngự hồn |
+| Hằng tuần | Chân Bát Xà, đua tốc độ Bí văn, mua vật phẩm ở Cửa hàng thần bí và Đấu kỹ |
+| Hội và kết giới | Đặt thẻ kết giới, gửi nuôi thức thần, phá kết giới cá nhân và hội, Săn bắt, Nhiệm vụ tập thể và Đạo Quán |
+| Phó bản ngự hồn | Bát Xà Orochi, Nghiệp Nguyên Hỏa, Nhật Luân Thành, Vĩnh Sinh Chi Hải và Lục Đạo Chi Môn |
+| Tích lũy tài nguyên | Thám hiểm, Khế Linh Chi Cảnh, Ngự Linh, Thức tỉnh, Thạch Cự và Bách Quỷ Dạ Hành |
+| Sự kiện giới hạn | Leo tháp, Siêu Quỷ Vương, Dự đoán đối chiến, Diễu hành xe hoa và Đố vui |
 
-## 许可证 LICENSE
+### Cách OAS xử lý nhiệm vụ
 
-This project is licensed under the GNU General Public License v3.0.
+- **Lập lịch.** OAS tự chuyển sang nhiệm vụ tiếp theo khi đến giờ. Bạn có thể xem nhiệm vụ đang chạy, hàng đợi và nhật ký trong mục **Tổng quan**.
+- **Tìm kiếm bằng tiếng Việt.** Gõ `ngu hon` hoặc `ngự hồn` vào ô **Tìm nhiệm vụ** để tìm các mục liên quan.
+- **Tùy chỉnh giao diện trò chơi.** OAS hỗ trợ nhiều kiểu sân vườn và chủ đề. Chọn đúng kiểu đang dùng để OAS nhận diện các nút trên màn hình.
+- **Bách Quỷ Dạ Hành.** OAS dùng mô hình nhận diện hình ảnh để xác định vị trí thức thần và ném đậu. Xem [hướng dẫn Bách Quỷ Dạ Hành](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/user-manual/hyakkiyakou.mdx) bằng tiếng Trung.
 
-## 声明 Announcement
-本软件开源、免费，仅供学习交流使用。开发者团队拥有本项目的最终解释权。使用本软件产生的所有问题与本项目与开发者团队无关。
-OAS is a free open source software, if you paid for OAS from any channel, please refund.
-OAS 是一款免费开源软件，如果你在任何渠道付费购买了OAS，请退款。
+## Mã nguồn và tài liệu
 
-## 关于 Alas
-OAS 基于碧蓝航线脚本 [AzurLaneAutoScript](https://github.com/LmeSzinc/AzurLaneAutoScript) 开发，考虑到星穹铁道脚本 [StarRailCopilot](https://github.com/LmeSzinc/StarRailCopilot) 中所提及的问题，
-OAS 在其基础上进行了如下优化：
-- **调整设计架构**: 将前后端拆离出来更加灵活，方便后续的维护和扩展；优化代码架构使其减少同游戏耦合，更加通用。
-- **搭建新的GUI**: 原先的方案过于臃肿，选用 [flutter](https://flutter.cn) 搭建一个全平台的界面端，界面更加舒适简洁
-- **新的OCR库**: 跟随 [LmeSzinc](https://github.com/LmeSzinc) 的步伐， [ppocr-onnx](https://github.com/triwinds/ppocr-onnx) 更加简易使用，精度更高速度更快 
-- **新的Assets管理**: 构建了一个新的Assets管理系统，更加方便的管理游戏资源如图片，文字，点击等等
-- **配置文件 [pydantic](https://github.com/pydantic/pydantic) 化**: pydantic 可以更加优雅的管理用户配置
+Bản tiếng Việt được phát triển trên nhánh [`dev` của thaont94/OnmyojiAutoScript](https://github.com/thaont94/OnmyojiAutoScript/tree/dev), dựa trên [nearaura/OnmyojiAutoScript](https://github.com/nearaura/OnmyojiAutoScript). Phần Việt hóa áp dụng cho bảng điều khiển web, công cụ chú thích ảnh và giao diện Qt. Tên trong game, dữ liệu nhận dạng ký tự và nhật ký kỹ thuật có thể vẫn hiển thị theo ngôn ngữ gốc.
 
-## 相关项目 Relative Repositories
+Theo [thông báo của nhóm phát triển gốc](https://github.com/thaont94/OnmyojiAutoScript/blob/349ab8238ae55dbf0f32af2ad42b3c040b876f03/README.md), ngày 08/11/2026, tài khoản GitHub của `runhey` bị khóa. Trong thời gian chờ giải quyết khiếu nại, nhóm chuyển sang dùng kho dự phòng của `nearaura`. Thông báo cũng dẫn đến các bản sao trên [GitCode](https://gitcode.com/OnmyojiAutoScript/OnmyojiAutoScript) và [Gitee](https://gitee.com/runheng/OnmyojiAutoScript).
 
-- [Alas](https://github.com/LmeSzinc/AzurLaneAutoScript): 碧蓝航线的自动化脚本
-- [SRC](https://github.com/LmeSzinc/StarRailCopilot): 星铁速溶茶，崩坏：星穹铁道脚本，基于下一代Alas框架。
-- [OASX](https://github.com/runhey/OASX): 同 OAS 对接的全平台 GUI
-- [NikkeAutoScript](https://github.com/megumiss/NIKKEAutoScript): 胜利女神：NIKKE 自动日常脚本
-- [AAS](https://github.com/TheFunny/ArisuAutoSweeper): 蔚蓝档案自动化脚本
-- [MAA](https://github.com/MaaAssistantArknights/MaaAssistantArknights): 明日方舟小助手，全日常一键长草
-- [FGO-py](https://github.com/hgjazhgj/FGO-py): 全自动免配置跨平台开箱即用的Fate/Grand Order助手
-- [OAS-website](https://github.com/runhey/OnmyojiAutoScript-website): OAS 的文档网站，使用 [docusaurus](https://docusaurus.io/) 构建
-- [ppocr-onnx](https://github.com/triwinds/ppocr-onnx): OCR 库，基于 onnxruntime 和 PaddleOCR
-- [gurs](https://github.com/2833844911/gurs): 基于赛贝尔曲线模拟滑动轨迹, 引入其轨迹模拟人手滑动
+### Tài liệu của dự án gốc
 
-## 联系/加入我们 Contact/Join Us
+Các tài liệu dưới đây dùng tiếng Trung. Khi cài bản Việt hóa, hãy làm theo [hướng dẫn tiếng Việt](README.vi.md).
 
+- [Hướng dẫn bắt đầu](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/user-manual/getting-started.mdx) và [cài đặt bản gốc](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/user-manual/installation.mdx)
+- [Câu hỏi thường gặp](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/user-manual/frequently-asked-questions.mdx) và [cách đặt câu hỏi khi cần hỗ trợ](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/user-manual/scientific-question.mdx)
+- [Tài liệu dành cho lập trình viên](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/development/preamble.mdx) và [hướng dẫn gửi thay đổi](https://github.com/nearaura/oas-website/blob/tina/src/content/docs/development/pull-request.mdx). Một số nội dung có thể đã cũ, hãy đối chiếu với mã nguồn hiện tại.
 
+## Nền tảng kỹ thuật và dự án liên quan
 
-相对于其他的游戏，阴阳师玩家总体而言对脚本这类工具具有极高的排斥性。树大招风，无论你是否喜欢 OAS ，我们都希望你不在互联网上进行宣传，这保护 OAS , 也保护开发者们。
+OAS kế thừa kiến trúc của [AzurLaneAutoScript (Alas)](https://github.com/LmeSzinc/AzurLaneAutoScript) dành cho Azur Lane và tham khảo kinh nghiệm phát triển [StarRailCopilot (SRC)](https://github.com/LmeSzinc/StarRailCopilot) dành cho Honkai: Star Rail.
 
-为此保持较高的入群门槛: 
-#### QQ交流群: 1群465946275 2群1076565458
-- 你的QQ等级必须大于32级(🌞🌞)，注册时间超过一年，低等级账号成分复杂，还请见谅。
-- 你必须拥有一个 Github 账户来点一个 **Star** (这并不影响你入群后取消Star)，同样的要求注册时间过半年。
-- 入群验证填入你的 Github `username`(不是`name`)，无需在意问题是什么，由QQ机器人审核(机器永远的对的)。
+- **Kiến trúc.** OAS tách giao diện khỏi phần xử lý nhiệm vụ để dễ bảo trì, mở rộng và tái sử dụng mã. Ứng dụng [OASX](https://github.com/nearaura/OASX) dùng Flutter để kết nối với máy chủ OAS.
+- **Nhận dạng ký tự.** Thư viện [ppocr-onnx](https://github.com/triwinds/ppocr-onnx) kết hợp PaddleOCR và ONNX Runtime để đọc chữ trên màn hình.
+- **Tài nguyên và cấu hình.** OAS quản lý tập trung hình ảnh, văn bản và vị trí cần nhấn. [Pydantic](https://github.com/pydantic/pydantic) kiểm tra dữ liệu cấu hình của người dùng.
+- **Thao tác vuốt.** Thư viện [gurs](https://github.com/2833844911/gurs) mô phỏng đường vuốt bằng đường cong Bézier.
+- **Tài liệu.** Kho [OAS Website](https://github.com/nearaura/oas-website) chứa mã nguồn trang hướng dẫn của dự án.
 
-#### QQ开发群: 207613181 (有意开发本项目请加此群, 请不要胡乱加群)
+### Các dự án tự động hóa trò chơi khác
 
-- 开发规划：[#354](https://github.com/runhey/OnmyojiAutoScript/issues/354)
-- OAS 继承了 Alas 的设计思路，极大简便了开发，欢迎提交 PR，挑选你感兴趣的部分进行开发即可。
-- OAS 仍在活跃中， 我们会不定期发布未来的工作在 Issues 上并标记为 `help wanted`，欢迎向 OAS 提交 PR，我们会认真阅读你的每一行代码的。
+- [NIKKEAutoScript](https://github.com/megumiss/NIKKEAutoScript) cho Goddess of Victory: NIKKE
+- [ArisuAutoSweeper](https://github.com/TheFunny/ArisuAutoSweeper) cho Blue Archive
+- [MAA](https://github.com/MaaAssistantArknights/MaaAssistantArknights) cho Arknights
+- [FGO-py](https://github.com/hgjazhgj/FGO-py) cho Fate/Grand Order
 
-## 安装 Installation 
+## Đóng góp và liên hệ
 
-- [学会提问](https://www.onmyojiautoscript.cn/docs/user-manual/scientific-question): 最基本的要求，**必看必学必会**
-- [用户手册](https://www.onmyojiautoscript.cn/docs/user-manual/getting-started): 在线手册，不定期更新，包含所有使用说明
-- [安装教程](https://www.onmyojiautoscript.cn/docs/user-manual/installation): 保姆式安装手册,多翻翻有惊喜
-- [开发文档](https://www.onmyojiautoscript.cn/docs/development/preamble): 虽然迭代很多、年久失修，但入门开发必读，具体以源码为准
+Bạn có thể [đề xuất thay đổi cho bản tiếng Việt](https://github.com/thaont94/OnmyojiAutoScript/pulls). Khi góp ý về bản dịch, hãy ghi rõ tên màn hình, cụm từ hiện tại và cách dịch đề xuất. Các nhãn và mô tả nhiệm vụ nằm trong [vi-VN.json](assets/i18n/vi-VN.json).
 
-## 鸣谢 Acknowledgements
+Nhóm phát triển gốc hoan nghênh các đóng góp mã nguồn. Bạn có thể tìm công việc cần hỗ trợ qua nhãn [`help wanted`](https://github.com/nearaura/OnmyojiAutoScript/issues?q=is%3Aissue%20is%3Aopen%20label%3A%22help%20wanted%22).
 
-感谢所有参与到开发/测试中的朋友们
+<details>
+<summary>Nhóm QQ và điều kiện tham gia của dự án gốc</summary>
 
-[![Contributors](https://contributors-img.web.app/image?repo=runhey/OnmyojiAutoScript)](https://github.com/runhey/OnmyojiAutoScript/graphs/contributors)
+Nhóm phát triển gốc đề nghị người dùng hạn chế quảng bá OAS trên mạng để bảo vệ cộng đồng và các thành viên phát triển.
 
-感谢所有完善文档的朋友们
+- **Nhóm trao đổi 1** — `465946275`
+- **Nhóm trao đổi 2** — `1076565458`
+- **Nhóm phát triển** — `207613181`, dành cho người muốn tham gia viết mã.
 
-[![Contributors](https://contributors-img.web.app/image?repo=runhey/OnmyojiAutoScript-website)](https://github.com/runhey/OnmyojiAutoScript-website/graphs/contributors)
+Theo quy định của nhóm trao đổi, tài khoản QQ phải trên cấp 32 và đã đăng ký hơn một năm. Bạn cần có tài khoản GitHub đã đăng ký hơn sáu tháng và dùng tài khoản đó để đánh dấu sao cho dự án gốc. Bạn có thể bỏ đánh dấu sau khi vào nhóm.
 
-<div align="center">
+Khi xác minh, hãy nhập tên đăng nhập GitHub (`username`). Bot QQ sẽ dùng thông tin này để xét duyệt. Tên hiển thị trên hồ sơ có thể khác tên đăng nhập.
 
-## Star History
+</details>
 
-[![Star History Chart](https://star-history.dera.page/svg?repos=runhey/OnmyojiAutoScript&type=Date)](https://star-history.dera.page/#runhey/OnmyojiAutoScript&Date)
+## Giấy phép và lưu ý khi sử dụng
 
+OAS là phần mềm nguồn mở miễn phí, phát hành theo [Giấy phép Công cộng GNU phiên bản 3](LICENSE) để phục vụ học tập và trao đổi. Nếu đã trả tiền để mua OAS, bạn nên yêu cầu bên bán hoàn tiền.
 
-## ⚡ Visitor count
+**Việc dùng công cụ tự động có thể vi phạm điều khoản của trò chơi và khiến tài khoản bị hạn chế.** Bạn tự chịu trách nhiệm khi sử dụng. Nhóm phát triển gốc giữ quyền giải thích các tuyên bố của dự án và không chịu trách nhiệm về các vấn đề phát sinh trong quá trình sử dụng.
 
-![](https://profile-counter.glitch.me/runhey-OnmyojiAutoScript/count.svg)
+## Lời cảm ơn
 
-</div>
+Cảm ơn [những người đóng góp mã nguồn](https://github.com/nearaura/OnmyojiAutoScript/graphs/contributors), các bạn tham gia kiểm thử và [những người biên soạn tài liệu](https://github.com/nearaura/oas-website/graphs/contributors) đã cùng phát triển OAS.
