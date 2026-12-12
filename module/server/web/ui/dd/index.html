@@ -9,15 +9,79 @@
   <link rel="stylesheet" href="/ui/dd/split.css">
   <script type="module" src="/ui/dd/app.js"></script>
   <script type="module" src="/ui/dd/split-ui.js"></script>
+  <link rel="stylesheet" href="/ui/dd/live.css">
+  <script type="module" src="/ui/dd/live.js"></script>
 </head>
 <body>
   <header><div class="wrap bar">
     <a href="/" class="brand" aria-label="Về bảng điều khiển OAS"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle fill="#c3503c" cx="20" cy="20" r="19"/><path d="M6 11Q20 15 34 11M9 19H31M14 13L12 30M26 13L28 30M20 14V18" stroke="white" stroke-width="2.6" fill="none"/></svg> OAS</a>
     <span class="divider"></span><h1>Demon Duel</h1>
     <nav class="bar right" aria-label="Chế độ trợ lý">
-      <a id="splitTab" href="#8pl">8 Phân Liệt</a><a id="customTab" href="#bang-rieng">Bảng riêng</a>
+      <a id="liveTab" href="#truc-tiep">Trực tiếp</a><a id="splitTab" href="#8pl">8 Phân Liệt</a><a id="customTab" href="#bang-rieng">Bảng riêng</a>
     </nav>
   </div></header>
+  <main class="wrap" id="live" hidden>
+    <div class="bar title">
+      <div><div class="tag">Demon Duel · Bản thử nghiệm</div><h2>Tư vấn trực tiếp</h2></div>
+      <span class="right badge" id="liveStatus" role="status">Chưa kết nối</span>
+    </div>
+    <section class="panel liveActions">
+      <div class="bar">
+        <button class="main" id="startCapture">Đọc cửa sổ game</button>
+        <button id="openMedia">Mở ảnh hoặc video</button>
+        <input id="mediaFile" type="file" accept="video/*,image/png,image/jpeg,image/webp" hidden>
+        <button id="stopCapture" hidden>Dừng đọc</button>
+        <button id="floatAdvice" hidden>Cửa sổ nổi</button>
+        <select id="strategy" class="right" aria-label="Chiến thuật tư vấn">
+          <option value="split">8 Phân Liệt</option>
+          <option value="custom">Bảng riêng</option>
+        </select>
+      </div>
+      <p id="privacy" class="hint">Chọn cửa sổ Onmyoji hoặc giả lập. Ảnh được xử lý tại máy chạy OAS, không lưu vào đĩa. Bạn tự thao tác trong game.</p>
+      <p id="liveError" role="alert" hidden></p>
+    </section>
+    <div class="liveGrid">
+      <div>
+        <section class="panel preview">
+          <div class="bar"><h3>Hình ảnh đang đọc</h3><small class="right" id="speed"></small></div>
+          <div class="screenFrame">
+            <div id="emptyFrame">
+              <svg viewBox="0 0 64 54" aria-hidden="true" width="58" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><rect x="3" y="3" width="58" height="39" rx="5"/><path d="M32 42v8M20 51h24M14 19v-6h7m22 0h7v6m0 8v5h-7m-22 0h-7v-5M24 22h16"/></svg>
+              <strong>Đang chờ nguồn hình</strong>
+              <span>Bấm “Đọc cửa sổ game” để bắt đầu.</span>
+            </div>
+            <video id="stream" playsinline muted hidden></video>
+            <canvas id="frame" hidden></canvas>
+          </div>
+          <div class="bar tools">
+            <label class="check"><input type="checkbox" id="boxes" checked> Đánh dấu vùng đã đọc</label>
+            <button id="pauseMedia" class="link right" hidden>Tạm dừng video</button>
+          </div>
+          <p class="hint" id="quality">Ưu tiên cửa sổ nằm ngang, chữ rõ nét. Mỗi lần chỉ chia sẻ một cửa sổ.</p>
+        </section>
+      </div>
+      <div class="liveSide">
+        <section class="coach" aria-live="polite">
+          <div class="tag">Gợi ý hiện tại</div>
+          <h2 id="liveTitle">Chưa có dữ liệu trận</h2>
+          <p id="liveTip">Khi đọc được thông tin, trợ lý sẽ tự cập nhật gợi ý ở đây.</p>
+        </section>
+        <section class="panel telemetry">
+          <div class="readings" id="metrics"></div>
+          <h4>Quân nhận ra trên sân</h4><div class="chips" id="liveField"></div>
+          <h4>Tên quân trong cửa hàng</h4><div class="chips" id="liveShop"></div>
+          <h4>Ưu tiên mua</h4><div id="liveBuys"></div>
+        </section>
+      </div>
+    </div>
+    <details class="panel liveInfo">
+      <summary>Phạm vi nhận diện và cách dùng</summary>
+      <p>Dùng Chrome hoặc Edge trên máy tính. Mở game ở chế độ cửa sổ và giữ cho cửa sổ hiển thị. Chọn đúng cửa sổ trò chơi khi trình duyệt hỏi quyền. Dùng <strong>Cửa sổ nổi</strong> nếu trình duyệt hỗ trợ để xem gợi ý bên cạnh game.</p>
+      <p>OCR đọc tên, nhãn và số nhìn thấy, đối chiếu hai lần liên tiếp. Dấu — nghĩa là chưa rõ. Chỉ có ảnh tĩnh mới dùng một lần đọc. Tên quân ở cửa hàng và trên sân được phân loại theo vị trí và nhãn nên có thể sai khi bố cục thay đổi.</p>
+      <p>Không thể xác định chắc chắn nhân vật 3D, biểu tượng Ấn hay sao không kèm chữ. HP từ 20 trở xuống hoặc vừa giảm ít nhất 10 điểm là tín hiệu ưu tiên giữ máu trong mô hình thử nghiệm. Mở <a href="#bang-rieng">Bảng riêng</a> để dùng thêm danh sách đội hình của bạn.</p>
+      <p>Đổi thẻ trợ lý hoặc bấm <strong>Dừng đọc</strong> sẽ ngắt chia sẻ và xóa khung hình khỏi vùng xem. Trạng thái theo dõi không ghi đè các trận nhập tay.</p>
+    </details>
+  </main>
   <main class="wrap" id="custom" hidden>
     <button id="manage" class="right" hidden>Dữ liệu DD</button>
     <p id="status" role="status" hidden></p>
@@ -78,7 +142,8 @@
   <main class="wrap" id="split" hidden>
     <div class="bar title">
       <div><div class="tag">Mùa 4 · C02 · DD V1.1</div><h2>8 Phân Liệt</h2></div>
-      <button id="newSplit" class="right">Trận mới</button>
+      <a href="#truc-tiep" class="right liveShortcut">Đọc màn hình</a>
+      <button id="newSplit">Trận mới</button>
     </div>
     <p id="splitError" role="alert" hidden></p>
     <div class="arena">

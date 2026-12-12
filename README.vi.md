@@ -36,6 +36,20 @@ Công cụ [Chú thích ảnh](http://127.0.0.1:22267/tool/annotator) dùng đ�
 
 Sau khi khởi động OAS, mở **Demon Duel** ở thanh bên hoặc truy cập [trợ lý trên máy của bạn](http://127.0.0.1:22267/tool/demon-duel). Hai thẻ **8 Phân Liệt** và **Bảng riêng** lưu dữ liệu độc lập trong trình duyệt.
 
+### Tư vấn trực tiếp bằng cách đọc màn hình
+
+1. Sau khi cập nhật dự án, khởi động lại OAS bằng `start-vi.bat`. Mở [Demon Duel → Trực tiếp](http://127.0.0.1:22267/tool/demon-duel#truc-tiep) trong Chrome hoặc Edge trên cùng máy tính. Bạn cũng có thể bấm **Đọc màn hình** ở thẻ **8 Phân Liệt**.
+2. Giữ lựa chọn **8 Phân Liệt** để dùng chiến thuật có sẵn hoặc chọn **Bảng riêng** nếu đã nhập danh sách đội hình của bạn.
+3. Bấm **Đọc cửa sổ game**. Trong hộp thoại của trình duyệt, chọn riêng cửa sổ Onmyoji hoặc giả lập rồi cho phép chia sẻ. Trình duyệt yêu cầu chọn lại nguồn hình mỗi khi bắt đầu phiên mới.
+4. Giữ cửa sổ game nằm ngang và không thu nhỏ xuống thanh tác vụ. Trợ lý tự cập nhật gợi ý, danh sách quân và chỉ số. Bạn không cần nhập trạng thái trận. Bật **Đánh dấu vùng đã đọc** để kiểm tra chữ được nhận ra. Nếu có nút **Cửa sổ nổi**, bấm để xem gợi ý bên cạnh game.
+5. Bấm **Dừng đọc**, ngừng chia sẻ trong trình duyệt hoặc chuyển sang thẻ trợ lý khác để kết thúc. Muốn thử với trận đã quay, chọn **Mở ảnh hoặc video**. Ảnh tĩnh chỉ được đọc một lần.
+
+**Cách đọc kết quả.** OAS dùng OCR để nhận dạng chữ và số, thường thử đọc khoảng một lần mỗi giây tùy cấu hình máy. Khi xem trực tiếp hoặc phát video, một giá trị phải xuất hiện trong hai lần đọc liên tiếp mới được hiển thị. Dấu **—** nghĩa là chưa rõ. Số Ấn và mốc liên kết Phân Liệt được tính riêng. Với chiến thuật 8 Phân Liệt, trợ lý ưu tiên giữ máu khi HP còn tối đa 20 hoặc trong 12 giây sau khi phát hiện HP giảm ít nhất 10 điểm. Đây là ngưỡng thử nghiệm.
+
+**Giới hạn nhận diện.** Bản thử nghiệm dựa vào tên quân, nhãn chỉ số và vị trí chữ. Ví dụ, trợ lý có thể đọc `Lv. 8`, `HP 42` hoặc `Shiki 2★`. Chữ nhỏ, hiệu ứng che khuất hoặc bố cục cửa hàng khác có thể làm kết quả sai. Trợ lý chưa nhận diện được quân chỉ hiện mô hình 3D hay Ấn chỉ hiện biểu tượng. Hãy đối chiếu danh sách quân trên sân và trong cửa hàng trước khi mua.
+
+**Quyền riêng tư.** Trình duyệt gửi từng khung hình đến OAS qua địa chỉ cục bộ trên chính máy của bạn. Tính năng này không thu âm, ghi ảnh ra đĩa, gửi ảnh lên dịch vụ trực tuyến hay ghi đè trạng thái hai thẻ nhập tay. Trợ lý chỉ đưa ra gợi ý. Bạn tự thao tác trong trò chơi.
+
 ### Chơi 8 Phân Liệt mùa 4
 
 Thẻ [8 Phân Liệt](http://127.0.0.1:22267/tool/demon-duel#8pl) tích hợp sẵn chiến thuật C02 từ DD Master Knowledge Base V1.1. Bạn có thể mở ngay mà không cần nhập tệp.
@@ -75,7 +89,7 @@ Tối thiểu cần hai cột **Đội hình** và **Quân**. Có thể thay **Q
 
 Bảng và trận hiện tại được lưu trong trình duyệt theo địa chỉ OAS, dùng chung cho các cấu hình trên cùng trình duyệt. Dữ liệu mẫu chỉ tồn tại trong thẻ đang mở. OAS không tự truy cập tài khoản ChatGPT. Chỉ nhập bảng chiến thuật và giữ một bản sao riêng để dùng khi đổi trình duyệt.
 
-Trợ lý dựa trên dữ liệu bạn nhập. Hãy tự kiểm tra giá mua, vàng và số quân cần ghép sao trước khi quyết định. Trợ lý không đọc màn hình, tự mua quân hoặc điều khiển trận đấu.
+Khi dùng thẻ **Bảng riêng**, hãy tự kiểm tra giá mua, vàng và số quân cần ghép sao trước khi quyết định. Để đối chiếu bảng với màn hình tự động, chuyển sang **Trực tiếp** và chọn **Bảng riêng** trước khi chia sẻ.
 
 ## Phạm vi Việt hóa
 

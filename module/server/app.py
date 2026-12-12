@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from module.logger import logger
 from module.server.home_router import home_app
+from module.server.demon_duel import router as demon_duel_router
 from module.server.script_router import script_app
 from module.server.tool_router import tool_app
 from module.server.setting import State
@@ -44,6 +45,7 @@ app.add_middleware(
 app.include_router(home_app)
 app.include_router(script_app)
 app.include_router(tool_app)
+app.include_router(demon_duel_router)
 
 annotator_static_dir = Path(__file__).resolve().parent / "web" / "annotator" / "static"
 

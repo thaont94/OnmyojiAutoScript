@@ -1,0 +1,245 @@
+// Parse only the selected window. Unknowns remain null, even after an earlier successful read.
+import {fold, recommend} from "./model.js";
+import {advice, carriers, inspectField, shopHints, units} from "./split.js";
+
+const aliases = {
+  shiki: ["Shiki", "季"],
+  // OCR sometimes drops a glyph in these longer names or reads "Vĩ" as "VT".
+  fox: ["SP Three Tails", "Trueself Mio", "SP Mio", "本真三尾狐", "SP Tam VT Ho", "SP Tam V Ho"],
+  tama: ["Blazing Tamamonomae", "SP Tamamonomae", "烬天玉藻前", "燼天玉藻前", "天玉藻前"],
+  enma: ["Enma", "阎魔", "閻魔"],
+  kani: ["Kani Hime", "蟹姬"],
+  pine: ["Komatsumaru", "小松丸"],
+  kaoru: ["Kaoru", "薰", "熏"],
+  haku: ["SP Hakuzosu", "SP Hakuzōsu", "SP Hakuzousu", "梦山白藏主", "夢山白藏主"],
+  lamp: ["Aoandon", "青行灯", "青行燈"],
+  kuro: ["Kuro", "黑童子"]
+};
+// Preserve separators between digits so a fraction or a multi-stage round never becomes one integer.
+const compact = s => fold(s.normalize("NFKC")).replace(/[\s_:：·()（）\[\]【】|]+/gu, "")
+  .replace(/(?<!\d)[.,/-]|[.,/-](?!\d)/gu, "");
+const byPosition = (a,b) => a.y - b.y || a.x - b.x;
+const shopTag = /^(?:shop|store|recruit|refresh|reroll|cuahang|doiluot|lammoi|商店|刷新|招募|锁定|鎖定)\d*$/;
+const fieldTag = /^(?:board|myteam|yourteam|trensan|quantrensan|sandau|上阵|上陣|我方|己方)$/;
+const otherTag = /^(?:bench|reserve|enemy|opponent|dub[iy]|doithu|备战区|候补|对方|敵方|敌方)$/;
+const emblem = "(?:split(?:emblem|crest|seal)|(?:emblem|crest|seal)(?:of)?split|anphanliet|anpl|分裂(?:纹章|紋章|印记)|(?:纹章|紋章)分裂)";
+const sealCount = new RegExp("^(?:" + emblem + "[x×]?([0-9])|([0-9])[x×]?" + emblem + ")$");
+const sealSuffix = new RegExp("(?:[+]?(" + emblem + "|pl))$");
+const starText = /([123])(?:[★☆✩*]|sao|stars?|星)|([★☆✩*]{1,3})/;
+const numberLabels = [
+  ["level", /^(?:(?:lv|lvl|level|cap|等级|等級|人口)0?(10|[1-9])|(10|[1-9])(?:级|級))$/,10],
+  ["round", /^(?:(?:round|vong|回合|轮次|輪次)0?(\d{1,2})|第(\d{1,2})(?:回合|轮|輪))$/,99],
+  ["hp", /^(?:(?:hp|mau|sinhmenh|血量|生命值?)(\d{1,3})(?:%|\/100)?|(\d{1,3})hp)$/,100],
+  ["gold", /^(?:(?:gold|vang|金币|金幣)(\d{1,3})|(\d{1,3})(?:gold|金币|金幣))$/,999],
+  ["seals", sealCount, 9],
+  ["split", /^(?:(?:split|phanliet|分裂)[x×]?([2468])|([2468])(?:split|phanliet|分裂))$/,8]
+];
+
+function lexicon(teams) {
+  const names = new Map();
+  for (const [id, list] of Object.entries(aliases)) {
+    for (const alias of [units[id],...list]) names.set(compact(alias), {id,name:units[id]});
+  }
+  // Match exact names only. Never resolve a custom team's accent collision arbitrarily.
+  const custom = new Map();
+  for (const name of new Set(teams.flatMap(t => t.units))) {
+    const key = compact(name);
+    if (!key) continue;
+    if (custom.has(key)) { custom.set(key,null); continue; }
+    const id = names.get(key)?.id;
+    const unit = {id, name};
+    custom.set(key,unit);
+    if (id) for (const [k, v] of names) if (v.id === id) names.set(k, unit);
+  }
+  for (const [key,value] of custom) names.set(key,value);
+  return names;
+}
+
+// OCR sometimes separates a numeric value or star from its label. Only pair close neighbors.
+function neighbor(line, lines, pattern) {
+  return lines.filter(o => o !== line && pattern.test(o.key) &&
+    Math.abs(o.y-line.y) <= Math.max(0.014, line.h*0.55) &&
+    o.x > line.x && o.x - line.x - (line.w+o.w)/2 < 0.035)
+    .sort((a,b) => a.x - b.x)[0]?.key;
+}
+
+function region(line, anchors, offers) {
+  const {x,y} = line;
+  const near = anchors.filter(a => a.y <= y + .035 && y - a.y < .30)
+    .sort((a,b) => b.y - a.y)[0];
+  if (near?.area === "other" || x < .045 || x > .96) return null;
+  if (near?.area === "shop" || near?.area === "field") return near.area;
+  if (offers.some(a => Math.abs(a.y-y) < .085)) return "shop";
+  if (y >= .44 && y <= .80) return "field";
+  return null;
+}
+
+export function readLabels(raw, teams = []) {
+  const lines = raw.filter(l => l.score >= .72 && l.text.trim())
+    .map(l => ({...l, key:compact(l.text)})).sort(byPosition);
+  const names = lexicon(teams);
+  const field = [], shop = [], anchors = [], candidates = [], hits = [];
+  const metrics = {level:null,round:null,hp:null,gold:null,seals:null,split:null};
+  const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
+  let title = false, shield = false;
+  const items = [];
+  const itemNames = new Map(teams.flatMap(t => t.needs).map(n => [compact(n),n]));
+  for (const l of lines) {
+    const k = l.key;
+    if (/^(?:demonduel|百鬼棋局)(?:s?\d+)?$/.test(k)) title = true;
+    if (/^(?:spectating|watching|dangxem|观战中|觀戰中|查看对手|敌方阵容)$/.test(k))
+      return {visible:false, reason:"spectator"};
+    const area = shopTag.test(k) ? "shop" : fieldTag.test(k) ? "field" : otherTag.test(k) ? "other" : null;
+    if (area) anchors.push({...l,area});
+    const adjacent = neighbor(l,lines,/^[x×]?\d{1,3}(?:%|\/100)?$/);
+    for (const [key,pattern,max] of numberLabels) {
+      const m = k.match(pattern) || (adjacent && (k + adjacent).match(pattern));
+      if (!m) continue;
+      const num = Number(m[1] ?? m[2]);
+      if (num <= max && (num || !["round","level"].includes(key))) {
+        values[key].add(num);
+        hits.push(l);
+      }
+    }
+    if (/^(?:seasprite|bangtinh|蚌精)$/.test(k)) shield = true;
+    if (itemNames.has(k)) items.push(itemNames.get(k));
+    const star = k.match(starText);
+    const label = k.replace(starText,"");
+    const marked = sealSuffix.test(label);
+    const n = label.replace(sealSuffix,"");
+    if (!n) continue;
+    const unit = names.get(n);
+    if (!unit) continue;
+    const stars = star || neighbor(l,lines,/^(?:[123][★☆星*]|[★☆*]{1,3})$/)?.match(starText);
+    candidates.push({...l, ...unit, uncertain:n.length === 1 && l.score < .93, stars:stars ? Number(stars[1] || stars[2].length) : null,
+      seal:marked && carriers.includes(unit.id)});
+  }
+  for (const [k, set] of Object.entries(values)) if (set.size === 1) metrics[k] = [...set][0];
+  const shops = anchors.filter(a => a.area === "shop");
+  // Offers near a refresh button can sit above the button. A horizontal price-odds row
+  // also identifies the upper shop, but do not interpret a player's HP as a price.
+  const odds = lines.filter(l => /^\d{1,2}%$/.test(l.key) && l.y < .60);
+  for (const l of odds) {
+    if (odds.filter(o => Math.abs(l.y-o.y) < .028).length >= 3) shops.push({...l, y:l.y-.07});
+  }
+  // Some HUDs show a row of card names without an explicit shop heading.
+  // Require an independent HUD cue and at least two aligned, unstarred card names.
+  const hud = title || metrics.round !== null || metrics.level !== null || metrics.split !== null;
+  if (hud && !anchors.some(a => a.area === "other")) {
+    const row = candidates.filter(c => c.y > .11 && c.y < .41 && !c.stars && !c.uncertain);
+    for (const c of row) {
+      if (row.some(o => Math.abs(c.x-o.x) > .07 && Math.abs(c.y-o.y) < .025)) shops.push(c);
+    }
+  }
+  // Tiny differences in bounding-box heights must not reshuffle the row of offers.
+  const rows = [];
+  for (const c of candidates) {
+    if (!rows.length || c.y - rows.at(-1)[0].y > .025) rows.push([]);
+    rows.at(-1).push(c);
+  }
+  for (const l of rows.flatMap(row => row.sort((a,b) => a.x-b.x))) {
+    const where = region(l, anchors, shops);
+    if (!where) continue;
+    // A single uncertain glyph needs corroborating unit names on the same row.
+    if (l.uncertain && (l.score < .82 || !hud ||
+        candidates.filter(c => !c.uncertain && Math.abs(c.y-l.y) < .025 &&
+          region(c,anchors,shops) === where).length < 2)) continue;
+    const {id,name,stars,seal} = l;
+    (where === "shop" ? shop : field).push({id,name,stars,seal});
+    hits.push(l);
+  }
+  const count = Object.values(metrics).filter(n => n !== null).length;
+  const pieces = field.length + shop.length;
+  const visible = count >= 2 || (title && count) || (pieces && (count || anchors.length || shops.length || title));
+  if (!visible) return {visible:false,reason:"unreadable"};
+  if (field.length > (metrics.level ?? 10)) field.length = 0;
+  const total = metrics.seals;
+  if (total !== null && field.filter(u => u.seal).length > total) metrics.seals = null;
+  return {visible:true, ...metrics, shield, items, field, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
+}
+
+const fingerprint = a => JSON.stringify(a);
+// Track individual observations, not raw screenshots. Never carry a shop across a reroll.
+export class LiveTracker {
+  reset() {
+    this.last = null;
+    this.time = 0;
+    this.hp = null;
+    this.riskUntil = 0;
+  }
+  constructor() { this.reset(); }
+  observe(next, now, single = false) {
+    if (!next.visible || now - this.time > 5500 ||
+        (next.round != null && this.last?.round != null && next.round < this.last.round)) this.reset();
+    if (!next.visible) return next;
+    const prev = single ? next : this.last;
+    this.last = next;
+    this.time = now;
+    if (!prev) return {visible:false, reason:"checking"};
+    const state = {...next};
+    const counters = ["level","round","hp","gold","seals","split"];
+    for (const key of counters) {
+      if (next[key] !== prev[key]) state[key] = null;
+    }
+    for (const key of ["field","shop","items"]) {
+      const known = new Map();
+      for (const v of prev[key]) known.set(fingerprint(v),(known.get(fingerprint(v)) || 0) + 1);
+      state[key] = next[key].filter(v => {
+        const k = fingerprint(v);
+        if (!known.get(k)) return false;
+        known.set(k,known.get(k)-1);
+        return true;
+      });
+    }
+    if (!state.field.length && !state.shop.length && counters.every(k => state[k] === null))
+      return {visible:false, reason:"checking"};
+    state.shield = next.shield && prev.shield;
+    if (state.hp !== null) {
+      if (this.hp !== null && this.hp - state.hp >= 10) this.riskUntil = now + 12000;
+      this.hp = state.hp;
+    }
+    state.losing = (state.hp !== null && state.hp <= 20) || now < this.riskUntil;
+    return state;
+  }
+}
+
+export function liveAdvice(state, teams = []) {
+  if (!state.visible) return null;
+  const field = state.field.filter(u => u.id);
+  const stats = inspectField(field);
+  const shop = state.shop.map(u => u.id).filter(Boolean);
+  const seals = state.seals ?? (stats.assigned >= 2 ? stats.assigned : null);
+  const s = {...state, field, shop, seals};
+  const hints = shopHints(s,stats).map(o => units[o.id] + " · " + o.note);
+  const tip = (title, text) => ({title,text,hints});
+  if (teams.length) {
+    const plan = recommend(teams, {owned:state.field.map(u => u.name),shop:state.shop.map(u => u.name),
+      items:state.items,level:state.level}).find(p => p.coverage > 0);
+    if (!plan) return {title:"Đang chờ tên quân", text:"Chưa thấy quân nào trên sân hoặc trong cửa hàng khớp với bảng riêng.", hints:[]};
+    return {title:plan.team.name, text:[plan.team.guide, plan.unmet.length && "Chưa thấy điều kiện " + plan.unmet.join(", "),
+      plan.levels && "Cần cấp " + plan.team.level].filter(Boolean).join(" · ") || "Phù hợp với các quân đã đọc được.",
+      hints:plan.buy.map(n => n + " · Có trong đội hình")};
+  }
+  if (state.losing) return {...advice(s,stats),hints};
+  if (state.level !== null && state.level < 4) return tip("Tích lũy đầu trận", "Giữ quân mạnh sớm và theo dõi cơ hội lấy Ấn. Chưa cần ép đội hình cuối trận.");
+  if (state.split === 8 || stats.core) {
+    if (stats.core && stats.shiki >= 2 && state.level >= 9) return {...advice(s,stats),hints};
+    return tip("Đã thấy mốc 8 Phân Liệt", "Ưu tiên nâng Quý và SP Tam Vĩ Hồ lên 3★ nếu chưa đủ. Bảo vệ Quý ở hàng sau.");
+  }
+  if (seals !== null && seals < 2) return {...advice(s,stats),hints};
+  if (seals === null) {
+    if (shop.includes("shiki") && stats.shiki < 2) return tip("Cửa hàng có Quý", "Nếu chưa có Quý 2★, ưu tiên giữ quân này. Chưa đọc được tổng số Ấn.");
+    if (state.level >= 8 && shop.includes("enma")) return tip("Cửa hàng có Diêm Ma", "Nếu đang thiếu loại này, Diêm Ma 1★ đủ để kích hệ.");
+    if (state.level >= 8) return tip("Kiểm tra quân hoàn thiện hệ", "Hướng 8 Phân Liệt cần Diêm Ma và SP Ngọc Tảo Tiền. Chưa xác định số Ấn đang có.");
+    if (state.level && state.level <= 6) return tip("Giữ sức mạnh đầu trận", "Cân nhắc Giải Cơ và Tiểu Tùng Hoàn. Để dành vàng khi chưa chắc có hai Ấn.");
+    return tip("Đang theo dõi bàn cờ", "Chưa nhận ra số Ấn. Ưu tiên giữ Quý và duy trì kinh tế trong lúc chờ thêm thông tin.");
+  }
+  if (!stats.shiki) return tip("Đã thấy ít nhất hai Ấn", "Chưa đọc được số sao của Quý. Nếu chưa đạt 2★, ưu tiên nâng Quý trước.");
+  if (stats.shiki < 2) return tip("Ưu tiên Quý 2★", "Đã thấy hai Ấn và Quý 1★. Nếu đây là Quý mạnh nhất, hãy nâng sao trước khi dồn vàng lên cấp.");
+  if (!state.level) return tip("Theo dõi cấp hiện tại", "Đã thấy Quý và hai Ấn. Chờ nhận diện cấp để gợi ý nhịp nâng cấp.");
+  if (state.level >= 9 && stats.shiki >= 2 && stats.missing.includes("enma"))
+    return tip("Chưa thấy Diêm Ma trên sân", "Nếu chưa có, tìm Diêm Ma 1★. Có thể dùng thêm Quý hoặc Hồ trong lúc chờ.");
+  if (state.level >= 9 && stats.shiki >= 2 && !stats.core)
+    return tip("Kiểm tra mốc 8 Phân Liệt", "Đối chiếu sáu loại tự nhiên và hai loại đã gắn Ấn. Các quân không có tên hiển thị có thể chưa được nhận diện.");
+  return {...advice(s,stats),hints};
+}

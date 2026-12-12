@@ -1,0 +1,122 @@
+import assert from "node:assert/strict";
+import test from "node:test";
+import {LiveTracker, liveAdvice, readLabels} from "../module/server/web/ui/dd/live-model.js";
+import {parseTeams} from "../module/server/web/ui/dd/model.js";
+
+const line = (text,y=.1,x=.2,score=.98) => ({text,y,x,score,h:.034,w:.09});
+const metrics = [line("Lv. 8"),line("Round 18",.06,.5),line("HP 62",.05,.8),line("Gold 51",.1,.93)];
+const game = (...labels) => readLabels([...metrics, ...labels]);
+
+test("Multilingual counters and printed star labels remain distinct from the active synergy", () => {
+  const frame = game(line("分裂纹章 ×2"),line("6 Phân Liệt"),line("季 2星",.5),line("SP Mio ★★",.59));
+  assert.equal(frame.hp,62);
+  assert.equal(frame.gold,51);
+  assert.equal(frame.round,18);
+  assert.equal(frame.seals,2);
+  assert.equal(frame.split,6);
+  assert.deepEqual(frame.field.map(u=>[u.id,u.stars]),[["shiki",2],["fox",2]]);
+  assert.equal(liveAdvice(frame).key,"level");
+  const a = readLabels([line("Cấp 9"),line("Vòng 28"),line("Ấn Phân Liệt 1"),line("Hắc Đồng Tử",.64)]);
+  assert.equal(liveAdvice(a).key,"bait");
+  assert.equal(a.field[0].id,"kuro");
+  const b = readLabels([line("第23回合"),line("9级"),line("分裂8"),line("生命值 43")]);
+  assert.deepEqual([b.level,b.round,b.seals,b.split,b.hp],[9,23,null,8,43]);
+});
+
+test("Keep shop, deployed copies, marked carriers and bench separate", () => {
+  const frame = game(line("商店",.12),line("Enma",.28),line("My Team",.46),
+    line("Shiki 2★",.6),line("Quý 1★",.61,.7),line("Kaoru 2★ (PL)",.65),
+    line("Bench",.73),line("Aoandon",.75));
+  assert.deepEqual(frame.field.map(u=>u.id),["shiki","shiki","kaoru"]);
+  assert.equal(frame.field[2].seal,true);
+  assert.deepEqual(frame.shop.map(u=>u.id),["enma"]);
+  assert.equal(frame.seals,null);
+  assert.match(liveAdvice(frame).title,/Diêm Ma/);
+});
+
+test("Upper card row needs a HUD cue, low-confidence text is ignored", () => {
+  const row = [line("Shiki",.25),line("Enma",.26,.62),line("Kaoru",.25,.9,.35)];
+  assert.equal(readLabels(row).visible,false);
+  const o = game(...row);
+  assert.deepEqual(o.shop.map(u=>u.id),["shiki","enma"]);
+  assert.equal(readLabels([line("Demon Duel")]).visible,false);
+  assert.equal(game(line("Spectating")).visible,false);
+  assert.equal(game(line("lv.7")).level,null);
+});
+
+test("Partial reads do not invent levels, emblems or stars", () => {
+  const state = game(line("Split 6"),line("Shiki",.58));
+  assert.equal(state.seals,null);
+  assert.equal(state.field[0].stars,null);
+  assert.ok(!liveAdvice(state).key);
+  assert.match(liveAdvice(game(line("Split Emblem x2"),line("Quý",.5))).text,/Chưa đọc được/);
+  assert.equal(liveAdvice(game(line("Split Emblem x0"))).key,"economy");
+  assert.equal(liveAdvice({visible:false}),null);
+});
+
+test("A value needs successive readings. Re-rolled, hidden or old values never persist", () => {
+  const t = new LiveTracker();
+  const old = game(line("SHOP",.22),line("Shiki",.32),line("Split Emblem x2"));
+  assert.equal(t.observe(old,500).reason,"checking");
+  assert.equal(t.observe(old,1500).shop.length,1);
+  const next = game(line("SHOP",.22),line("Enma",.32));
+  const transition = t.observe(next,2500);
+  assert.deepEqual(transition.shop,[]);
+  assert.equal(transition.seals,null);
+  assert.equal(t.observe(next,3500).shop[0].id,"enma");
+  assert.equal(t.observe(next,13000).visible,false);
+  assert.equal(t.observe(readLabels([]),13500).visible,false);
+  assert.equal(t.observe(old,14000).visible,false);
+});
+
+test("HP drop is confirmed twice and expires, round reset clears history", () => {
+  const t = new LiveTracker();
+  const sample = (round,hp) => readLabels([line("Vòng "+round),line("HP "+hp),line("Split Emblem x1")]);
+  t.observe(sample(16,66),1000);
+  t.observe(sample(16,66),2000);
+  assert.equal(t.observe(sample(17,45),3000).losing,false);
+  const low = t.observe(sample(17,45),4000);
+  assert.equal(liveAdvice(low).key,"stabilize");
+  for (let i=5; i<16; i++) t.observe(sample(17,45),i*1000);
+  assert.equal(t.observe(sample(18,45),17000).losing,false);
+  assert.equal(t.observe(sample(1,99),18000).visible,false);
+  assert.equal(t.observe(sample(1,99),19000).losing,false);
+});
+
+test("Only the private team's roster is used for custom purchase suggestions", () => {
+  const teams = parseTeams("Đội hình|Quân\nĐội A|Quý, Quân Z\nĐội B|Quân Y");
+  const frame = readLabels([...metrics,line("Shop",.14),line("Quân Z",.2),
+    line("Shiki 2★",.66)],teams);
+  const tip = liveAdvice(frame,teams);
+  assert.equal(tip.title,"Đội A");
+  assert.deepEqual(tip.hints,["Quân Z · Có trong đội hình"]);
+  const unrelated = readLabels([...metrics,line("Shop",.14),line("Enma",.2)],teams);
+  const pending = liveAdvice(unrelated,teams);
+  assert.equal(pending.title,"Đang chờ tên quân");
+  assert.deepEqual(pending.hints,[]);
+});
+
+test("Do not show advice while all observed values are changing", () => {
+  const t = new LiveTracker();
+  t.observe(readLabels([line("Vòng 18"),line("Cấp 7")]),1000);
+  const next = readLabels([line("Vòng 19"),line("Cấp 8")]);
+  assert.equal(t.observe(next,2000).reason,"checking");
+  assert.equal(t.observe(next,3000).level,8);
+});
+
+test("Numeric separators are never flattened and offers stay in screen order", () => {
+  const frame = readLabels([line("Lv. 8"),line("Round 2-3"),line("HP 8/100"),line("Gold 1.5"),
+    line("Shop",.17),line("天玉藻前",.292,.7),line("SP Tam VT Ho",.3,.2)]);
+  assert.deepEqual([frame.level,frame.round,frame.hp,frame.gold],[8,null,8,null]);
+  assert.deepEqual(frame.shop.map(u=>u.id),["fox","tama"]);
+  assert.equal(readLabels([line("HP 4/5"), line("Vòng 10")]).visible,false);
+  assert.equal(game(line("SP Tam V Ho",.63)).field[0].id, "fox");
+});
+
+test("An uncertain single Chinese character requires corroboration from the row", () => {
+  const huan = line("薰",.3,.8,.84);
+  const shop = line("商店",.19);
+  assert.equal(game(shop,huan).shop.length,0);
+  assert.deepEqual(game(shop,line("阎魔",.29,.3),line("蟹姬",.3,.6),huan).shop.map(u=>u.id),
+    ["enma","kani","kaoru"]);
+});

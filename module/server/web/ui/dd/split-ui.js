@@ -33,11 +33,14 @@ try {
 
 function route() {
   const custom = location.hash === "#bang-rieng";
-  $("split").hidden = custom;
+  const live = location.hash === "#truc-tiep";
+  $("live").hidden = !live;
+  $("liveTab").setAttribute("aria-current", live ? "page" : "false");
+  $("split").hidden = custom || live;
   $("custom").hidden = !custom;
-  $("splitTab").setAttribute("aria-current", custom ? "false" : "page");
+  $("splitTab").setAttribute("aria-current", custom || live ? "false" : "page");
   $("customTab").setAttribute("aria-current", custom ? "page" : "false");
-  document.title = (custom ? "Bảng riêng" : "8 Phân Liệt") + " · Demon Duel · OAS";
+  document.title = (live ? "Trực tiếp" : custom ? "Bảng riêng" : "8 Phân Liệt") + " · Demon Duel · OAS";
   window.scrollTo(0, 0);
 }
 function save() {

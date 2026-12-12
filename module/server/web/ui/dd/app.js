@@ -279,3 +279,8 @@ try {
   openImport();
   message("error","Không đọc được bản lưu. Bạn vẫn có thể nhập lại bảng từ DD.");
 }
+
+// Live mode may read the user's catalog. It never shares or updates the manual match.
+export function currentTeams() {
+  return simulated ? [] : teams;
+}
