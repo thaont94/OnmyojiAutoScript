@@ -39,6 +39,13 @@ function navigation() {
   const nav = $("tasks");
   nav.replaceChildren();
   if (!search) nav.append(link("Overview"));
+  else if ("demon duel dd tro ly".includes(search)) {
+    const dd = node("a", "Demon Duel");
+    dd.href = $("demonDuel").href;
+    dd.target = "_blank";
+    dd.rel = "noopener";
+    nav.append(dd);
+  }
   for (const [group, tasks] of Object.entries(menu)) {
     const matches = tasks.filter(key => fold(translate(key) + " " + key + " " + translate(group)).includes(search));
     if (!matches.length) continue;

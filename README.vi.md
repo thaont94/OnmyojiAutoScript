@@ -32,6 +32,35 @@ Giữ địa chỉ `127.0.0.1` để giới hạn truy cập trong máy. API đi
 
 Công cụ [Chú thích ảnh](http://127.0.0.1:22267/tool/annotator) dùng để chỉnh quy tắc nhận dạng. Hãy sao lưu tệp quy tắc trước khi chỉnh.
 
+## Demon Duel
+
+Mở **Demon Duel** ở thanh bên hoặc truy cập [trợ lý Demon Duel](http://127.0.0.1:22267/tool/demon-duel) sau khi khởi động OAS. Bạn có thể bấm **Thử với dữ liệu mẫu** để xem cách dùng. Các quân A, B, C trong ví dụ chỉ dùng để minh họa.
+
+### Lấy dữ liệu từ dự án DD trong ChatGPT
+
+1. Bấm **Sao chép yêu cầu** trong trợ lý hoặc sao chép đoạn bên dưới.
+2. Dán vào một cuộc trò chuyện có tài liệu Demon Duel trong dự án **DD** của bạn trên ChatGPT. Kiểm tra lại bảng trả lời, nhất là số bản sao và các điều kiện bắt buộc.
+3. Dán bảng vào ô **Bảng đội hình** rồi bấm **Nhập đội hình**. Bạn cũng có thể chọn tệp Markdown, văn bản phân cột bằng tab hoặc JSON. Khi thay bảng, công cụ sẽ hỏi trước khi đặt lại trận.
+
+```text
+Dựa riêng trên tài liệu và hội thoại trong dự án DD, hãy xuất các đội hình Demon Duel thành một bảng Markdown. Mỗi biến thể là một dòng riêng, có tên phân biệt. Dùng đúng các cột sau:
+| Đội hình | Cấp | Điều kiện | Hàng trước | Hàng sau | Chủ lực | Nâng sao | Ngự hồn | Cách chơi |
+Cấp là số nguyên tối thiểu để triển khai đội hình. Liệt kê từng quân ở hai hàng theo thứ tự trái sang phải, cách nhau bằng dấu phẩy, dùng dấu - cho ô trống. Nếu chưa rõ vị trí, thêm cột Quân thay cho hai hàng. Lặp tên khi cần nhiều bản sao. Dùng tên nhất quán. Điều kiện chỉ liệt kê tài nguyên bắt buộc, cách nhau bằng dấu phẩy, lặp lại nếu cần hai món. Viết các phương án thay thế, mốc chuyển bài và lưu ý vào Cách chơi. Chỉ ghi dữ liệu đã có, để trống phần chưa biết. Không thêm dữ liệu cá nhân hay toàn văn cuộc trò chuyện.
+```
+
+Tối thiểu cần hai cột **Đội hình** và **Quân**. Có thể thay **Quân** bằng **Hàng trước** và **Hàng sau**. Công cụ nhận tối đa 100 đội hình trong một bảng 500 KB. Với JSON, dùng một mảng đối tượng có khóa là tên cột. Mỗi tên đội phải khác nhau.
+
+### Theo dõi trận đấu
+
+- Chọn cấp hiện tại. Chọn lần lượt **Quân có**, **Cửa hàng** và **Điều kiện** rồi bấm từng tên bên dưới. Bấm hai lần nếu có hai bản sao. Ô tìm kiếm hỗ trợ gõ không dấu.
+- Các đội được xếp theo số điều kiện còn thiếu, số cấp cần lên, rồi tỷ lệ quân có thể xếp từ kho và cửa hàng. Nhấn tên đội để ghim. Nhấn **Bỏ ghim** để quay lại đội được gợi ý đầu tiên.
+- Sau khi mua trong game, bấm tên quân ở mục **Có thể mua ngay** để chuyển một bản từ cửa hàng vào kho. Bấm **Đổi lượt** để xóa danh sách đang bán. Bạn cũng có thể đánh dấu quân trực tiếp trên sơ đồ.
+- Bấm **Trận mới** để đặt lại trận và giữ nguyên bảng. Vào **Dữ liệu DD → Xóa dữ liệu** để xóa cả bảng lẫn trạng thái trận.
+
+Bảng và trận hiện tại được lưu trong trình duyệt theo địa chỉ OAS, dùng chung cho các cấu hình trên cùng trình duyệt. Dữ liệu mẫu chỉ tồn tại trong thẻ đang mở. OAS không tự truy cập tài khoản ChatGPT. Chỉ nhập bảng chiến thuật và giữ một bản sao riêng để dùng khi đổi trình duyệt.
+
+Trợ lý dựa trên dữ liệu bạn nhập. Hãy tự kiểm tra giá mua, vàng và số quân cần ghép sao trước khi quyết định. Trợ lý không đọc màn hình, tự mua quân hoặc điều khiển trận đấu.
+
 ## Phạm vi Việt hóa
 
 - Bảng điều khiển web tích hợp lấy danh sách nhiệm vụ và tham số trực tiếp từ OAS. Từ điển [vi-VN.json](assets/i18n/vi-VN.json) được cung cấp qua `/home/additional_translate`.

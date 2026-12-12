@@ -75,6 +75,11 @@ async def dashboard():
     return FileResponse(ui_dir / "index.html", headers={"Cache-Control": "no-cache"})
 
 
+@app.get("/tool/demon-duel", include_in_schema=False)
+async def demon_duel():
+    return FileResponse(ui_dir / "dd" / "index.html", headers={"Cache-Control": "no-cache"})
+
+
 async def on_startup():
     """
     app.state 的生命周期在定义app的时候就有了

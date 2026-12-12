@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Demon Duel · OAS</title>
+  <link rel="stylesheet" href="/ui/dd/style.css">
+  <script type="module" src="/ui/dd/app.js"></script>
+</head>
+<body>
+  <header><div class="wrap bar">
+    <a href="/" class="brand" aria-label="Về bảng điều khiển OAS"><svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><circle fill="#c3503c" cx="20" cy="20" r="19"/><path d="M6 11Q20 15 34 11M9 19H31M14 13L12 30M26 13L28 30M20 14V18" stroke="white" stroke-width="2.6" fill="none"/></svg> OAS</a>
+    <span class="divider"></span><h1>Demon Duel</h1>
+    <button id="manage" class="right" hidden>Dữ liệu DD</button>
+  </div></header>
+  <main class="wrap">
+    <p id="status" role="status" hidden></p>
+    <section id="importer" class="panel">
+      <div class="intro">
+        <div class="tag">Trợ lý chiến thuật</div>
+        <h2>Nhập đội hình từ dự án DD</h2>
+        <p>Dán bảng đội hình từ ChatGPT để so sánh quân đang có, tìm quân cần mua và xem cách xếp đội.</p>
+      </div>
+      <div class="import-body">
+        <div class="bar"><label for="source">Bảng đội hình</label>
+          <button id="choose" class="link right">Chọn tệp</button><input id="file" type="file" accept=".txt,.md,.tsv,.json" hidden>
+        </div>
+        <textarea id="source" spellcheck="false" maxlength="512000" placeholder="Dán bảng Markdown, các ô từ bảng tính hoặc JSON…" rows="6"></textarea>
+        <p class="hint">Chỉ nhập thông tin chiến thuật. Dữ liệu được lưu trên trình duyệt này. Không có kết nối tự động với ChatGPT.</p>
+        <p role="alert" id="error" hidden></p>
+        <div class="bar buttons">
+          <button id="apply" class="main">Nhập đội hình</button>
+          <button id="demo">Thử với dữ liệu mẫu</button>
+          <button id="cancel" hidden>Quay lại trận</button>
+          <button id="forget" class="link danger right" hidden>Xóa dữ liệu</button>
+        </div>
+        <div class="prompt">
+          <div class="bar"><h3>Chưa có bảng?</h3><button class="link right" id="copy">Sao chép yêu cầu</button></div>
+          <p>Dán yêu cầu này vào cuộc trò chuyện trong dự án <strong>DD</strong>, rồi sao chép bảng trả lời vào ô phía trên.</p>
+          <details><summary>Xem nội dung yêu cầu</summary><p id="prompt"></p></details>
+        </div>
+      </div>
+    </section>
+    <div id="play" hidden>
+      <div class="bar title">
+        <div><div class="tag" id="count"></div><h2>Trận hiện tại</h2></div>
+        <button id="reset" class="right">Trận mới</button>
+      </div>
+      <div class="layout">
+        <div class="panel inputs">
+          <div class="bar"><label for="level">Cấp hiện tại</label><select id="level" class="right"><option value="">Chưa rõ</option></select></div>
+          <div id="groups"></div>
+          <div class="switcher" id="modes" aria-label="Chọn nơi thêm">
+            <button data-mode="owned">Quân có</button><button data-mode="shop">Cửa hàng</button><button data-mode="items">Điều kiện</button>
+          </div>
+          <input type="search" id="search" aria-label="Tìm quân hoặc tài nguyên" placeholder="Tìm kiếm…">
+          <div class="choices" id="catalog"></div>
+          <p class="hint">Bấm tên để thêm một bản sao. Bấm dấu × trong danh sách đã chọn để bỏ một bản.</p>
+        </div>
+        <div class="plans">
+          <div class="bar"><h3>Gợi ý đội hình</h3><button id="auto" class="link right" hidden>Bỏ ghim</button></div>
+          <div id="teams" aria-label="Chọn và ghim đội hình"></div>
+          <div class="panel" id="detail" aria-live="polite"></div>
+          <details class="why"><summary>Cách xếp hạng</summary>
+            <p>Ưu tiên đội thiếu ít điều kiện bắt buộc nhất, sau đó xét số cấp còn thiếu và tỷ lệ quân đã có hoặc đang bán. Nếu bằng nhau, ưu tiên tỷ lệ quân đã có rồi đến thứ tự trong bảng. Cấp để trống sẽ không được so sánh. Chọn một đội để ghim khi đổi cửa hàng.</p>
+            <p>Mỗi quân được tính theo số bản sao trong đội hình. Gợi ý mua chỉ xét vị trí còn thiếu, chưa tính giá, số vàng hoặc ghép sao. Bạn tự thao tác trong game.</p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

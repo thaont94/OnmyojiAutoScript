@@ -35,6 +35,12 @@ Những lần sau, bạn chỉ cần mở `start-vi.bat` rồi truy cập lại 
 
 Xem [hướng dẫn tiếng Việt](README.vi.md) để biết cách tạo cấu hình, đổi ngôn ngữ giao diện Qt và cập nhật mà vẫn giữ bản Việt hóa. [OASX](https://github.com/nearaura/OASX) là ứng dụng riêng và chưa được Việt hóa trong dự án này.
 
+## Trợ lý Demon Duel
+
+Trong thanh bên OAS, chọn **[Demon Duel](http://127.0.0.1:22267/tool/demon-duel)**. Nhập bảng đội hình từ dự án DD trong ChatGPT, chọn quân đang có và quân trong cửa hàng. Trợ lý sẽ so sánh các phương án, chỉ ra điều kiện còn thiếu và gợi ý quân nên mua. Bạn tự thực hiện các thao tác trong trò chơi.
+
+[Hướng dẫn lấy bảng từ ChatGPT và sử dụng trong trận](README.vi.md#demon-duel)
+
 ## Tính năng
 
 | Nhóm nhiệm vụ | Hoạt động tiêu biểu |
