@@ -81,9 +81,9 @@ body.dragging #stage{outline:4px solid #61bc99}
 <div id="message" role="alert" hidden></div>
 <fieldset id="pack" class="panel" style="margin-bottom:14px">
 <div class="row"><h2>Đã có ZIP từ DD Extractor?</h2>
-<select id="mode" aria-label="Ảnh cần giữ"><option value="sample">3 ảnh toàn cảnh mỗi gói</option><option value="full">Mọi ảnh toàn cảnh</option><option value="all">Tất cả ảnh</option></select>
+<select id="mode" aria-label="Ảnh cần giữ"><option value="one">Gom 1 ZIP mẫu ≤ 20 MB</option><option value="sample">3 ảnh toàn cảnh mỗi gói</option><option value="full">Mọi ảnh toàn cảnh</option><option value="all">Tất cả ảnh</option></select>
 <button id="chooseZip" class="primary">Chọn các ZIP cũ</button><input id="zipFiles" type="file" accept=".zip" multiple hidden></div>
-<p class="hint">Chọn nhiều gói cùng lần trích. Tạo ZIP mới tối đa 20 MB ngay trên máy, giữ nguyên ảnh gốc. Chế độ mẫu lấy ảnh đầu, giữa và cuối mỗi gói nếu có. Kiểm tra tên người chơi và tin nhắn trước khi gửi.</p>
+<p class="hint">Chọn cùng lúc các ZIP gốc của một lần trích. Mặc định, công cụ lấy ảnh toàn cảnh rải đều trong trận và gộp vào một ZIP duy nhất. Giữ nguyên ảnh gốc trên máy. Kiểm tra tên người chơi và tin nhắn trước khi gửi.</p>
 </fieldset>
 <div class="grid">
 <div>
@@ -132,7 +132,7 @@ body.dragging #stage{outline:4px solid #61bc99}
 <label>Từ giây<input id="start" type="number" value="0" min="0" step="any"></label>
 <label>Đến giây<input id="end" type="number" placeholder="Hết video" min="0" step="any"></label>
 <label>Mỗi lần cách nhau<select id="step"><option value=".5">0,5 giây</option><option value="1">1 giây</option><option value="2" selected>2 giây</option><option value="5">5 giây</option><option value="10">10 giây</option></select></label>
-<label>Giới hạn mỗi ZIP<select id="size"><option>5 MB</option><option>10 MB</option><option selected>20 MB</option><option>45 MB</option><option>90 MB</option></select></label>
+<label>Giới hạn mỗi ZIP<select id="size"><option>5 MB</option><option>10 MB</option><option selected>20 MB</option><option>45 MB · lưu máy</option><option>90 MB · lưu máy</option></select></label>
 <label>Định dạng<select id="format"><option value="jpeg">JPG · 94%</option><option value="png">PNG · giữ nét</option></select></label>
 <label>Lọc ảnh gần trùng<select id="filter"><option value="1">Vừa</option><option value="2">Mạnh</option><option value="0">Tắt</option></select></label>
 </div>
@@ -187,7 +187,7 @@ function global16(){
   return Math.abs((area[2]-area[0])/(area[3]-area[1])-16/9)<.025;
 }
 function initial(id) {
-  if(id==="shop" && global16())return box([.292,.070,1,.42],area);
+  if(id==="shop" && global16())return box([.266,.070,1,.42],area);
   return box(defaults[id][2],area);
 }
 function adjustArea(rect) {
@@ -218,16 +218,10 @@ function detectArea() {
   const x=Math.round(trim(false)*frame.width), y=Math.round(trim(true)*frame.height);
   adjustArea([x,y,frame.width-x,frame.height-y]);
 }
-// Global 16:9 clips the last slot at the right screen edge. Manual boxes stay equal.
-function divider(i) {
-  if(global16() && regions.shop.every((v,j)=>v===initial("shop")[j]))
-    return Math.min(1,i*282/(1920-561));
-  return i/5;
-}
 function boxes() {
   const all = checked().map(id=>[id,regions[id]]);
   if(chosen("shop") && $("cards").checked) for(let i=0;i<5;i++) {
-    all.push(["card"+(i+1),box([divider(i),0,divider(i+1),1],regions.shop)]);
+    all.push(["card"+(i+1),box([i/5,0,(i+1)/5,1],regions.shop)]);
   }
   return all;
 }
@@ -247,7 +241,7 @@ function update(){
   ctx.lineWidth=Math.max(2,w/450);
   ctx.strokeRect(x,y,sw,sh);
   if (active==="shop" && $("cards").checked) {
-    for(let i=1;i<5;i++) ctx.strokeRect(x+sw*(drag ? i/5 : divider(i)),y,0,sh);
+    for(let i=1;i<5;i++) ctx.strokeRect(x+sw*i/5,y,0,sh);
   }
   $("cropName").textContent=defaults[active][0]+(chosen(active)?"":" · Chưa chọn lưu");
   $("cropSize").textContent=sw+" × "+sh+" px";
@@ -554,7 +548,54 @@ async function readPart(file) {
        !Array.isArray(row.rect) || row.rect.length!==4 || !row.rect.every(Number.isSafeInteger)) invalid();
     seen.add(row.name);
   }
-  return {m,get};
+  return {m,get,bytesOf:name=>entries.get(name).size};
+}
+const packLimit = 20000000;
+function sampleRow({name,region,timeMs,rect},sourcePart){
+  return {name,region,timeMs,rect,sourcePart};
+}
+// Plan from the central directory before reading any JPEGs. Reserve the exact
+// ZIP overhead and JSON row sizes so a single sample never spills into part 2.
+function planSample(inputs,info){
+  const header=utf8.encode(JSON.stringify({...info,part:1,images:[]}));
+  const budget=packLimit-22-zipBytes("manifest.json",header);
+  const pool=[];
+  for(const item of inputs){
+    for(const row of item.rows){
+      const bytes=zipBytes(row.name,{length:item.bytesOf(row.name)})+
+        utf8.encode(JSON.stringify(sampleRow(row,item.m.part))).length+1;
+      if(bytes<=budget)pool.push({row,item,bytes});
+    }
+    item.rows=[];
+  }
+  if(!pool.length)throw Error("Không có ảnh toàn cảnh vừa gói 20 MB.");
+  pool.sort((a,b)=>a.row.timeMs-b.row.timeMs);
+  // Divide the recording into time-ordered groups. If a middle frame is
+  // expensive, try a nearby alternative before reducing the number of groups.
+  const mean=pool.reduce((sum,p)=>sum+p.bytes,0)/pool.length;
+  const target=Math.min(64,pool.length,Math.floor(budget/mean));
+  for(let n=target;n>=1;n--){
+    const groups=[];
+    let reserve=0;
+    for(let i=0;i<n;i++){
+      const group=pool.slice(Math.floor(i*pool.length/n),Math.floor((i+1)*pool.length/n));
+      const min=group.reduce((v,p)=>Math.min(v,p.bytes),Infinity);
+      reserve+=min;
+      groups.push({group,min});
+    }
+    if(reserve>budget)continue;
+    let remaining=budget;
+    for(const {group,min} of groups){
+      reserve-=min;
+      const middle=group[Math.floor(group.length/2)].row.timeMs;
+      group.sort((a,b)=>Math.abs(a.row.timeMs-middle)-Math.abs(b.row.timeMs-middle));
+      const chosen=group.find(p=>p.bytes<=remaining-reserve);
+      chosen.item.rows.push(chosen.row);
+      remaining-=chosen.bytes;
+    }
+    return n;
+  }
+  throw Error("Không thể tạo gói mẫu.");
 }
 async function repack(files) {
   if(busy || !files.length)return;
@@ -574,7 +615,7 @@ async function repack(files) {
     const inputs=[], seen=new Set();
     for(const file of files){
       if(stopping)break;
-      const {m,get}=await readPart(file);
+      const {m,get,bytesOf}=await readPart(file);
       if(inputs.length && m.run!==inputs[0].m.run)throw Error("Hãy chọn các gói thuộc cùng một lần trích.");
       if(seen.has(m.part))throw Error("Có gói bị chọn hai lần.");
       seen.add(m.part);
@@ -583,25 +624,30 @@ async function repack(files) {
       if(mode==="sample" && rows.length>3)
         rows=[rows[0],rows[Math.floor(rows.length/2)],rows.at(-1)];
       total+=rows.length;
-      inputs.push({m,get,rows});
+      inputs.push({m,get,bytesOf,rows});
     }
     if(stopping){$("status").textContent="Đã dừng";return;}
     if(!total)throw Error("Gói không có ảnh toàn cảnh. Hãy chọn Tất cả ảnh.");
     inputs.sort((a,b)=>a.m.part-b.m.part);
     const {images,part,...meta}=inputs[0].m;
-    writer=archive(20000000,{...meta,run,sourceRun:meta.run,selection:mode},async(name,blob)=>{
+    const info={...meta,run,sourceRun:meta.run,selection:mode};
+    if(mode==="one"){
+      total=planSample(inputs,info);
+      const covered=inputs.filter(item=>item.rows.length).length;
+      $("folderLabel").textContent="Đã chọn ảnh từ "+covered+" / "+inputs.length+" gói gốc.";
+    }
+    writer=archive(packLimit,info,async(name,blob)=>{
       await download(name,blob);
       parts++;report();
     });
     report();
     for(const {rows,get,m} of inputs){
       if(stopping)break;
-      for(const {name,region,timeMs,rect} of rows){
+      for(const row of rows){
         if(stopping)break;
         $("status").textContent="Đang lấy ảnh từ gói "+m.part;
-        const data=await get(name);
-        if(mode!=="all" && data.length>19990000)throw Error("Một ảnh vượt 20 MB.");
-        await writer.add(name,data,{timeMs,region,rect,sourcePart:m.part});
+        const {name,...details}=sampleRow(row,m.part);
+        await writer.add(name,await get(name),details);
         saved++;report();
       }
     }

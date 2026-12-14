@@ -100,6 +100,20 @@ class TestExtractor(unittest.TestCase):
             self.assertEqual(images[0, "shop"][2], images[0, "card5"][2])
             # Repack existing parts in reverse selection order, without re-encoding.
             archives = sorted(directory.glob("*.zip"), reverse=True)
+            self.assertEqual(page.input_value("#mode"), "one")
+            page.set_input_files("#zipFiles", archives)
+            with page.expect_download() as sample:
+                page.click("#saveLink")
+            self.assertLessEqual(sample.value.path().stat().st_size, 20_000_000)
+            with ZipFile(sample.value.path()) as archive:
+                self.assertIsNone(archive.testzip())
+                selected = json.loads(archive.read("manifest.json"))
+                self.assertEqual(selected["selection"], "one")
+                self.assertTrue(all(row["region"] == "full" for row in selected["images"]))
+                self.assertEqual(len(selected["images"]), 10)
+            page.click("#resume")
+            expect(page.locator("#chooseZip")).to_be_enabled()
+            page.select_option("#mode", "sample")
             page.set_input_files("#zipFiles", archives)
             with page.expect_download() as result:
                 page.click("#saveLink")

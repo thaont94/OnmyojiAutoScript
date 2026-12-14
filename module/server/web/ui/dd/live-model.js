@@ -42,6 +42,10 @@ const resourceKeys = {
   fire:/^(?:hoalinh|火灵|azurebasan)$/,
   sprite:/^(?:bangtinh|蚌精|seasprite)$/
 };
+// Names as printed on Global cards, including one common OCR substitution.
+// Keep abbreviated spellings out of field labels and opponent names.
+const shopAliases = new Map([["komatsu","komatsumaru"],["kujakumyao","kujakumyoo"]]);
+const inShopRow = l => l.x >= .27 && Math.abs(l.y - .389) <= .022;
 const traitNames = new Map(Object.entries({
   split:"Phân Liệt", sixrealms:"Lục Đạo", armor:"Giáp Trụ", echoes:"Hồi Hưởng",
   echces:"Hồi Hưởng", frost:"Hàn Sương", frast:"Hàn Sương", orb:"Quỷ Hỏa",
@@ -182,7 +186,8 @@ export function readLabels(raw, teams = []) {
     const marked = sealSuffix.test(label);
     const n = label.replace(sealSuffix,"");
     if (!n) continue;
-    const unit = names.get(n);
+    const unit = names.get(n) || (globalHud && inShopRow(l) &&
+      (n === "yamawaro" ? {name:"Sơn Đồng"} : names.get(shopAliases.get(n))));
     if (!unit || (classic && (l.x > .83 || l.x < .2))) continue;
     const stars = star || neighbor(l,lines,/^(?:[123][★☆星*]|[★☆*]{1,3})$/)?.match(starText);
     candidates.push({...l, ...unit, uncertain:n.length === 1 && l.score < .93, stars:stars ? Number(stars[1] || stars[2].length) : null,
@@ -195,19 +200,19 @@ export function readLabels(raw, teams = []) {
   if (globalHud) {
     const slots = new Map();
     for (const c of candidates) {
-      if (Math.abs(c.y - .389) > .022 || c.x < .29) continue;
-      const slot = Math.min(4,Math.floor((c.x - .29) / .147));
+      if (!inShopRow(c)) continue;
+      const slot = Math.min(5, 1 + Math.round((c.x - .325) / .147));
       const old = slots.get(slot);
       if (!old || c.score > old.score) slots.set(slot,c);
     }
     const winners = new Set(slots.values());
     for (let i = candidates.length - 1; i >= 0; --i) {
       const c = candidates[i];
-      if (Math.abs(c.y - .389) <= .022 && c.x >= .29 && !winners.has(c))
+      if (inShopRow(c) && !winners.has(c))
         candidates.splice(i,1);
     }
-    if (slots.size >= 2 || shops.length) {
-      for (const c of slots.values()) c.offer = true;
+    if (slots.size >= 2 || shops.length || lines.some(l => l.hud === "offer")) {
+      for (const [slot, c] of slots) c.offer = slot;
     }
   }
   // Offers near a refresh button can sit above the button. A horizontal price-odds row
@@ -239,7 +244,9 @@ export function readLabels(raw, teams = []) {
         candidates.filter(c => !c.uncertain && Math.abs(c.y-l.y) < .025 &&
           region(c,anchors,shops) === where).length < 2)) continue;
     const {id,name,stars,seal} = l;
-    (where === "shop" ? shop : field).push({id,name,stars,seal});
+    const piece = {id,name,stars,seal};
+    if (l.offer) piece.slot = l.offer;
+    (where === "shop" ? shop : field).push(piece);
     hits.push(l);
   }
   const count = Object.values(metrics).filter(n => n !== null).length;

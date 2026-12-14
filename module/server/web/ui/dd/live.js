@@ -48,7 +48,7 @@ function show(title, tip, sample = {}, hints = [], plan = null) {
   }));
   for (const [key,id] of [["field","liveField"],["shop","liveShop"]]) {
     $(id).replaceChildren(...(sample[key] || []).map(u =>
-      textNode("span", u.name + (u.stars ? " " + u.stars + "★" : "") + (u.seal ? " · Ấn" : ""))));
+      textNode("span", (u.slot ? "Ô " + u.slot + " · " : "") + u.name + (u.stars ? " " + u.stars + "★" : "") + (u.seal ? " · Ấn" : ""))));
   }
   const notes = {mountain:"Chu Ấn Thất Giác Sơn · chưa rõ lượt", bladeSeen:"Ấn Đoạn Nhận · chưa rõ số lượng"};
   const labels = (sample.resources || []).map(k => resources[k] || notes[k]);

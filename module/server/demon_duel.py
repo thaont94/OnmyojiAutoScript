@@ -2,6 +2,7 @@
 import re
 from functools import lru_cache
 from io import BytesIO
+from statistics import median
 from threading import Lock
 from time import perf_counter
 
@@ -71,12 +72,25 @@ def _global_hud(frame, lines, recognizer):
     # The badge sits to the left of the ladder. The ladder itself is not a count.
     split = next((l for l in lines if l["text"].lower() == "split" and
                   .053 < l["x"] < .106 and .13 < l["y"] < .74 and l["score"] >= .72), None)
-    # An open shop shows a row of names and/or a refresh button.
-    row = [l for l in lines if .29 < l["x"] < .99 and abs(l["y"] - .389) < .018
-           and re.search("[a-zA-Z]{3}", l["text"])]
-    if at("refresh", .96, .695, .06) or len(row) >= 2:
+    # The row slides horizontally while the shop opens or rerolls. Name widths
+    # vary, but their left edges keep the same pitch, even across empty slots.
+    pitch = 282
+    offsets = {}
+    for line in lines:
+        if not (.27 < line["x"] < .99 and abs(line["y"] - .389) < .018 and
+                re.search("[a-zA-Z]{3}", line["text"])):
+            continue
+        left = (line["x"] - line["w"] / 2) * 1920
+        slot = round((left - 525) / pitch)
+        origin = left - slot * pitch
+        if 0 <= slot < 5 and 505 <= origin <= 590:
+            offsets[slot] = origin
+    if len(offsets) >= 2 or at("refresh", .96, .695, .06):
+        # Account for the margin between card boundary and first letter.
+        start = round(median(offsets.values())) - 7 if offsets else 519
         for i in range(5):
-            add("offer", (566 + i*282, 396, 770 + i*282, 440))
+            x = start + i * pitch
+            add("offer", (x, 395, min(x + 204, 1920), 442))
 
     labels = []
     patterns = {"round": r"([1-9]\d?)\s*round", "level": r"(10|[1-9])",

@@ -144,3 +144,24 @@ test("Global shop uses one reading per slot and keeps duplicates between slots",
   assert.equal(frame.field.length,0);
   assert.deepEqual(read(["Kaoru","Kaoru"]).shop.map(u=>u.id),["kaoru","kaoru"]);
 });
+
+test("Rolling Global shop retains empty slots and counts separate copies", () => {
+  const hud = [{...line("round 32",.02),hud:"round"},line("Refresh",.69,.96)];
+  const first = readLabels([...hud,line("YAMAWARO",.39,.312,.8),
+    line("YaMAWARO",.39,.459,.75),line("Komatsu",.39,.599),line("Komatsu",.39,.746),
+    {...line("Komatsu",.387,.616),hud:"offer"}]);
+  assert.deepEqual(first.shop.map(u=>[u.slot,u.name]),[
+    [1,"Sơn Đồng"],[2,"Sơn Đồng"],[3,"Tiểu Tùng Hoàn"],[4,"Tiểu Tùng Hoàn"]]);
+  const next = readLabels([...hud,line("Kaoru",.39,.296),line("Yuki Onna",.39,.46),
+    line("Kujaku-Myao",.39,.615),line("Tanuki",.39,.74),line("Yoto Hime",.39,.9)]);
+  assert.deepEqual(next.shop.map(u=>u.slot),[1,2,3,4,5]);
+  assert.equal(next.shop[2].name,"Khổng Tước Minh Vương");
+  const partial = readLabels([...hud,line("Komatsu",.39,.312),line("Komatsu",.39,.9),
+    line("Komatsu",.58,.6),line("Yamawaro",.6,.4)]);
+  assert.deepEqual(partial.shop.map(u=>u.slot),[1,5]);
+  assert.deepEqual(partial.field,[]);
+  const tracker = new LiveTracker();
+  tracker.observe(first,100);
+  assert.deepEqual(tracker.observe(partial,1000).shop,[]);
+  assert.deepEqual(tracker.observe(partial,2000).shop.map(u=>u.slot),[1,5]);
+});

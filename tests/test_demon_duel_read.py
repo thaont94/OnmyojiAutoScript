@@ -126,3 +126,25 @@ def test_english_hud_only_refines_anchored_16_9_views():
     labels = dd._global_hud(frame, lines, OCR())
     assert [r["text"] for r in labels] == [
         "round 32", "level 7", "Kaoru", "Yuki Onna", "Kujaku-Myoo", "Tanuki", "Yoto Hime", "split 2"]
+
+
+@pytest.mark.parametrize("shift", [0, 50])
+def test_english_shop_moves_with_detected_names_across_empty_slots(shift):
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    lines = [dict(text="Lineup", x=.227, y=.047, score=.98),
+             dict(text="Buy EXP", x=.069, y=.917, score=.98)]
+    for slot, width in [(1, 115), (3, 180)]:
+        left = 525 + slot * 282 + shift
+        lines.append(dict(text="Unit", x=(left + width / 2) / 1920, y=.39,
+                          w=width/1920, score=.95))
+
+    class OCR:
+        def ocr_lines(self, crops):
+            assert len(crops) == 8
+            return [("Round", .1)] * 3 + [("Komatsu", .98)] * 5
+
+    labels = dd._global_hud(frame, lines, OCR())
+    assert len(labels) == 5
+    for slot, label in enumerate(labels):
+        assert label["hud"] == "offer"
+        assert (label["x"] - label["w"] / 2) * 1920 == pytest.approx(518 + shift + slot*282, abs=.2)
