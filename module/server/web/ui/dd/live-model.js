@@ -42,11 +42,27 @@ const resourceKeys = {
   fire:/^(?:hoalinh|火灵|azurebasan)$/,
   sprite:/^(?:bangtinh|蚌精|seasprite)$/
 };
-// Names as printed on Global cards, including one common OCR substitution.
+// Names as printed on Global cards, including common OCR substitutions.
 // Keep abbreviated spellings out of field labels and opponent names.
-const shopAliases = new Map([["komatsu","komatsumaru"],["kujakumyao","kujakumyoo"]]);
+const shopAliases = new Map(Object.entries({
+  komatsu:"komatsumaru", kujakumyao:"kujakumyoo", uminccho:"uminocho",
+  odakuro:"odokuro", ichimakuren:"ichimokuren", kotoama:"kotodama",
+  blazing:"blazingtamamonomae", ignis:"ignissuzuhikohime", lgnis:"ignissuzuhikohime",
+  frostyyuki:"frostyyukionna", frastyyuki:"frostyyukionna"
+}));
+// Some printed labels omit the variant. Keep the displayed name unless it is unambiguous.
+const shopNames = new Map(Object.entries({
+  yamawaro:"Sơn Đồng", satori:"Giác", kanko:"Quản Hồ", koroka:"Cổ Lung Hỏa",
+  koraka:"Cổ Lung Hỏa", shiromujou:"Quỷ Sứ Bạch", shiromujouf:"Quỷ Sứ Bạch",
+  youko:"Yêu Hồ", yamausagi:"Sơn Thố", yamausagif:"Sơn Thố", onikiri:"Quỷ Thiết",
+  shutendoji:"Tửu Thôn Đồng Tử", ibarakidoji:"Tỳ Mộc Đồng Tử", lbarakidoji:"Tỳ Mộc Đồng Tử",
+  hakuzosu:"Hakuzosu", senhime:"Senhime", lavaforged:"Lavaforged", tairano:"Taira no",
+  yasha:"Dạ Xoa", kuzunoha:"Kuzunoha", omoikane:"Omoikane"
+}));
+const shopSlot = x => Math.min(5, 1 + Math.round((x - .325) / .147));
 const inShopRow = l => l.x >= .27 && Math.abs(l.y - .389) <= .022;
 const traitNames = new Map(Object.entries({
+  followup:"Truy Kích", follawup:"Truy Kích",
   split:"Phân Liệt", sixrealms:"Lục Đạo", armor:"Giáp Trụ", echoes:"Hồi Hưởng",
   echces:"Hồi Hưởng", frost:"Hàn Sương", frast:"Hàn Sương", orb:"Quỷ Hỏa",
   foxspirit:"Hồ Yêu", remembrance:"Di Niệm", mtseptem:"Thất Giác Sơn"
@@ -124,13 +140,24 @@ export function readLabels(raw, teams = []) {
   const globalHud = lines.some(l => l.hud && l.hud !== "offer") ||
     (lines.some(l => l.key === "lineup" && l.x < .28 && l.y < .09) &&
      lines.some(l => l.key === "buyexp" && l.x < .15 && l.y > .86));
+  // The Global board remains on screen after the final round. Ignore chat and player names.
+  if (globalHud && lines.some(l => l.key === "gameover" && l.score >= .85 &&
+      Math.abs(l.x-.5) < .08 && Math.abs(l.y-.34) < .06)) {
+    return {visible:false,reason:"ended"};
+  }
   const field = [], shop = [], anchors = [], candidates = [], hits = [];
   const metrics = {level:null,round:null,hp:null,gold:null,blades:null,seals:null,split:null};
   const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
   let title = false, shield = false;
   const items = [], resources = new Set(), traits = new Set();
   const choice = lines.some(l => /^(?:chonphuchu|chonmottrongba|selectaugment|chooseanaugment|选择符咒|符咒选择|选择纹章)$/.test(l.key));
-  if (choice) return {visible:false,reason:"choice"};
+  if (choice || lines.some(l => /^selectanamule[tf]$/.test(l.key) &&
+      Math.abs(l.x-.5) < .08 && Math.abs(l.y-.125) < .045))
+    return {visible:false,reason:"choice"};
+  // The shared draft moves Lineup to the left and hides the XP controls.
+  if (lines.some(l => l.key === "lineup" && Math.abs(l.x-.178) < .02 && l.y < .08) &&
+      lines.some(l => l.y < .05 && l.x > .53 && l.x < .65 && /demon\d*$/.test(l.key)))
+    return {visible:false,reason:"draft"};
   // V1.2 p.39 shows the stage next to the XP button, plus a strip of trait thresholds.
   // A displayed 2/4/6/8 ladder never proves which tier is active.
   const classic = lines.some(l => l.key === "购买经验" && l.x < .3 && l.y > .65);
@@ -139,13 +166,16 @@ export function readLabels(raw, teams = []) {
   for (const l of lines) {
     const k = l.key;
     if (/^(?:demonduel|百鬼棋局)(?:s?\d+)?$/.test(k)) title = true;
-    if (/^(?:spectating|watching|dangxem|观战中|觀戰中|查看对手|敌方阵容)$/.test(k))
+    if (/^(?:spectating|watching|dangxem|观战中|觀戰中|查看对手|敌方阵容)$/.test(k) ||
+        (/^specta[li]?ing$/.test(k) && Math.abs(l.x-.5) < .055 && Math.abs(l.y-.72) < .04))
       return {visible:false, reason:"spectator"};
     const area = shopTag.test(k) ? "shop" : fieldTag.test(k) ? "field" : otherTag.test(k) ? "other" : null;
     if (area) anchors.push({...l,area});
     // The Global round label precedes battle icons, sometimes merged by OCR.
     if (globalHud && l.y < .055 && l.x > .32 && l.x < .60) {
-      const round = k.match(/^([1-9]\d?)round/);
+      // At small sizes the heading can lose its N. Only accept the short
+      // spelling at the top of an independently identified English board.
+      const round = k.match(/^([1-9]\d?)round/) || k.match(/^([1-9]\d?)roud[x#]*$/);
       if (round) { values.round.add(Number(round[1])); hits.push(l); }
     }
     if (globalHud && l.y > .895 && l.y < .945 && l.x > .93 && l.x < .98 &&
@@ -156,7 +186,7 @@ export function readLabels(raw, teams = []) {
     const adjacent = neighbor(l,lines,/^[x×]?\d{1,3}(?:%|\/100)?$/);
     for (const [key,pattern,max] of numberLabels) {
       // A player profile can also show "2 Split". Trust only the left badge here.
-      if (globalHud && key === "split" && l.hud !== "split") continue;
+      if (globalHud && (key === "split" || key === "hp") && l.hud !== key) continue;
       const m = k.match(pattern) || (adjacent && (k + adjacent).match(pattern));
       if (!m) continue;
       const num = Number(m[1] ?? m[2]);
@@ -186,8 +216,17 @@ export function readLabels(raw, teams = []) {
     const marked = sealSuffix.test(label);
     const n = label.replace(sealSuffix,"");
     if (!n) continue;
-    const unit = names.get(n) || (globalHud && inShopRow(l) &&
-      (n === "yamawaro" ? {name:"Sơn Đồng"} : names.get(shopAliases.get(n))));
+    let unit = names.get(n);
+    if (globalHud && inShopRow(l)) {
+      // OCR can split “Frosty Yuki” into two boxes. A lone Yuki from the
+      // second box must never outrank the complete SP card in this slot.
+      if (n === "yuki" && lines.some(o => inShopRow(o) && shopSlot(o.x) === shopSlot(l.x) &&
+          (/^fr[oa]styyuki/.test(o.key) || (o.x < l.x && /^fr[oa]sty$/.test(o.key))))) {
+        continue;
+      }
+      if (!unit && shopAliases.has(n)) unit = names.get(shopAliases.get(n));
+      if (!unit && shopNames.has(n)) unit = {name:shopNames.get(n)};
+    }
     if (!unit || (classic && (l.x > .83 || l.x < .2))) continue;
     const stars = star || neighbor(l,lines,/^(?:[123][★☆星*]|[★☆*]{1,3})$/)?.match(starText);
     candidates.push({...l, ...unit, uncertain:n.length === 1 && l.score < .93, stars:stars ? Number(stars[1] || stars[2].length) : null,
@@ -201,7 +240,7 @@ export function readLabels(raw, teams = []) {
     const slots = new Map();
     for (const c of candidates) {
       if (!inShopRow(c)) continue;
-      const slot = Math.min(5, 1 + Math.round((c.x - .325) / .147));
+      const slot = shopSlot(c.x);
       const old = slots.get(slot);
       if (!old || c.score > old.score) slots.set(slot,c);
     }
@@ -268,9 +307,18 @@ export class LiveTracker {
     this.time = 0;
     this.hp = null;
     this.riskUntil = 0;
+    this.endUntil = 0;
   }
   constructor() { this.reset(); }
   observe(next, now, single = false) {
+    if (next.reason === "ended") {
+      this.reset();
+      if (!single) this.endUntil = now + 5500;
+      return next;
+    }
+    if (!single && now < this.endUntil && next.round !== 1)
+      return {visible:false,reason:"ended"};
+    this.endUntil = 0;
     if (!next.visible || now - this.time > 5500 ||
         (next.round != null && this.last?.round != null && next.round < this.last.round)) this.reset();
     if (!next.visible) return next;

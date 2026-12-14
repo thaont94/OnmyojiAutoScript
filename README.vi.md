@@ -73,6 +73,8 @@ Dữ liệu lấy từ **DD Master Knowledge Base V1.2 – Full S4** của FakeC
 
 **Global trên Steam, tiếng Anh.** Chọn cửa sổ game 16:9, ưu tiên 1920×1080. Giữ nguyên cả thanh vòng đấu, nút Lineup và Buy EXP. OAS đọc thêm các vùng nhỏ cho vòng, cấp, vàng, số trên biểu tượng Split và hàng tên trong cửa hàng. Khi cửa hàng đổi thẻ, bộ đọc căn lại theo hàng tên quân. Số ô trên gợi ý tính từ trái sang phải (1–5). Ô chưa nhận diện được sẽ không hiện tên. Đưa con trỏ ra khỏi chỉ số cần đọc. Các mốc 2/4/6/8 bên trái không cho biết số Ấn. Phần tên hệ có thể bao gồm hệ chưa kích hoạt.
 
+**Đọc HP trên Global.** Để bảng xếp hạng bên phải hiển thị trọn vẹn. Trợ lý tìm viền vàng quanh ảnh đại diện của bạn và đối chiếu số bên cạnh với độ dài viền. Khi cửa hàng che bảng, viền quá ngắn hoặc hai tín hiệu không khớp, HP sẽ hiện **—**. Sau khi đóng cửa hàng, chờ hai lần đọc liên tiếp. Khi nhận ra màn hình chọn phù, chọn thức thần hoặc xem đối thủ, trợ lý tạm ngừng gợi ý mua quân. Dòng **Game Over** báo hiệu kết thúc trận.
+
 **Giới hạn nhận diện.** Bản thử nghiệm dựa vào tên quân, nhãn chỉ số và vị trí chữ. Ví dụ, trợ lý có thể đọc `Lv. 8`, `HP 42` hoặc `Shiki 2★`. Chữ nhỏ, hiệu ứng che khuất hoặc bố cục cửa hàng khác có thể làm kết quả sai. Trợ lý chưa nhận diện được quân chỉ hiện mô hình 3D hay Ấn chỉ hiện biểu tượng. Hãy đối chiếu danh sách quân trên sân và trong cửa hàng trước khi mua.
 
 **Quyền riêng tư.** Trình duyệt gửi từng khung hình đến OAS qua địa chỉ cục bộ trên chính máy của bạn. Tính năng này không thu âm, ghi ảnh ra đĩa, gửi ảnh lên dịch vụ trực tuyến hay ghi đè trạng thái hai thẻ nhập tay. Trợ lý chỉ đưa ra gợi ý. Bạn tự thao tác trong trò chơi.

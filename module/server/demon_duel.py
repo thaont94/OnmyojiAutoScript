@@ -36,6 +36,55 @@ def _decode(data: bytes):
         raise HTTPException(422, "Khung hình không hợp lệ.") from exc
 
 
+def _player_hp(frame, lines, recognizer):
+    """Match the player's gold health arc, then read only that row's digits."""
+    import cv2
+    import numpy as np
+
+    h, w = frame.shape[:2]
+    # Sample the ring clockwise from twelve o'clock. Rivals have red arcs,
+    # and a gold shop card can cover several rows when the shop is open.
+    strip = cv2.resize(frame[:, round(w * 1800 / 1920):], (120, 1080))
+    mask = cv2.inRange(cv2.cvtColor(strip, cv2.COLOR_BGR2HSV), (17, 100, 140), (36, 255, 255))
+    angle = np.arange(100)[:, None] * (2 * np.pi / 100)
+    radius = np.arange(37, 42)
+    x = np.rint(75 + radius * np.sin(angle)).astype(int)
+    dy = np.rint(-radius * np.cos(angle)).astype(int)
+    rows = []
+    for i in range(8):
+        center = 111 + round(i * 93.5)
+        arc = (mask[center + dy, x] > 0).sum(axis=1) >= 3
+        # Fit a contiguous arc starting at the top. A flame or cursor can
+        # hide the first few samples without changing the end of the arc.
+        length = int(np.argmax(np.cumsum(np.where(arc, 1, -1)))) + 1
+        errors = length - int(arc[:length].sum()) + int(arc[length:].sum())
+        if length >= 5 and errors <= min(10, length * .2):
+            rows.append((center + 19, length))
+    if len(rows) != 1:
+        return None
+    y, length = rows[0]
+    rect = (1779, y - 17, 1829, y + 17)
+    digits = {l["text"]: l["score"] for l in lines
+              if abs(l["x"] - .944) < .012 and abs(l["y"] - y / 1080) < .013
+              and l["score"] >= .86 and re.fullmatch(r"[1-9]\d?|100", l["text"])}
+    if len(digits) > 1:
+        return None
+    if digits:
+        text, score = digits.popitem()
+        hp = int(text)
+    else:
+        left, top, right, bottom = rect
+        crop = frame[round(top*h/1080):round(bottom*h/1080), round(left*w/1920):round(right*w/1920)]
+        result = recognizer.ocr_single_line(crop)
+        if not result or result[1] < .93 or not re.fullmatch(r"[1-9]\d?|100", result[0].strip()):
+            return None
+        hp, score = int(result[0]), result[1]
+    # Never estimate HP from colour alone. Reject conflicting readings during animations.
+    if abs(hp - length) > (2 if score < .91 else 6):
+        return None
+    return ("hp", rect), (str(hp), score)
+
+
 def _global_hud(frame, lines, recognizer):
     """Refine small labels on the English 16:9 board only, using small OCR crops."""
     import cv2
@@ -50,7 +99,7 @@ def _global_hud(frame, lines, recognizer):
                      if abs(line["x"] - x) < dx and abs(line["y"] - y) < dy
                      and re.fullmatch(pattern, line["text"].replace(" ", ""), re.I)), None)
 
-    if not (at("lineup", .227, .047) and
+    if not (at("l{1,2}ineup", .227, .047) and
             (at("buy(?:exp?)?", .069, .917) or at(r"\d+/\d+", .069, .800))):
         return []
 
@@ -66,7 +115,8 @@ def _global_hud(frame, lines, recognizer):
         images.append(crop)
         regions.append((key, rect))
 
-    add("round", (681, 6, 810, 42))
+    # Remove the bronze flourish that can turn “7 Round” into “37 Round”.
+    add("round", (681, 6, 810, 42), binary=True)
     add("level", (215, 1034, 250, 1070), binary=True)
     add("gold", (1806, 972, 1868, 1007))
     # The badge sits to the left of the ladder. The ladder itself is not a count.
@@ -85,7 +135,8 @@ def _global_hud(frame, lines, recognizer):
         origin = left - slot * pitch
         if 0 <= slot < 5 and 505 <= origin <= 590:
             offsets[slot] = origin
-    if len(offsets) >= 2 or at("refresh", .96, .695, .06):
+    shop_open = len(offsets) >= 2 or at("refresh", .96, .695, .06)
+    if shop_open:
         # Account for the margin between card boundary and first letter.
         start = round(median(offsets.values())) - 7 if offsets else 519
         for i in range(5):
@@ -94,7 +145,7 @@ def _global_hud(frame, lines, recognizer):
 
     labels = []
     patterns = {"round": r"([1-9]\d?)\s*round", "level": r"(10|[1-9])",
-                "gold": r"(0|[1-9]\d{0,2})", "split": r"([2468])"}
+                "gold": r"(0|[1-9]\d{0,2})", "split": r"([2468])", "hp": r"([1-9]\d?|100)"}
     # Batching a badge together with long words pads its tiny digit excessively.
     readings = list(zip(regions, recognizer.ocr_lines(images)))
     if split:
@@ -103,6 +154,10 @@ def _global_hud(frame, lines, recognizer):
         result = recognizer.ocr_single_line(images[-1])
         if result:
             readings.append((regions[-1], result))
+    if not shop_open:
+        health = _player_hp(frame, lines, recognizer)
+        if health:
+            readings.append(health)
     for (key, (x, y, r, b)), (text, score) in readings:
         text = text.strip()
         if key == "offer":
@@ -110,7 +165,7 @@ def _global_hud(frame, lines, recognizer):
                 continue
         else:
             match = re.fullmatch(patterns[key], text, re.I)
-            if not match or score < (.80 if key == "round" else .90):
+            if not match or score < {"round": .80, "hp": .86}.get(key, .90):
                 continue
             text = key + " " + match[1]
         labels.append({"text": text, "score": round(float(score), 3), "hud": key,

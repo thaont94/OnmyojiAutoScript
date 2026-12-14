@@ -106,6 +106,7 @@ def test_english_hud_only_refines_anchored_16_9_views():
     class OCR:
         def ocr_lines(self, crops):
             assert len(crops) == 8
+            assert crops[0].min() == 255
             assert crops[1].shape == (36, 35, 3)
             assert crops[1].min() == 255
             return [("32 ROUND", .97), ("7", .96), ("03", .95),
@@ -148,3 +149,48 @@ def test_english_shop_moves_with_detected_names_across_empty_slots(shift):
     for slot, label in enumerate(labels):
         assert label["hud"] == "offer"
         assert (label["x"] - label["w"] / 2) * 1920 == pytest.approx(518 + shift + slot*282, abs=.2)
+
+
+def leaderboard(rows, width=1920):
+    import cv2
+
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    for rank, hp, own in rows:
+        center = (1875, 111 + round((rank - 1) * 93.5))
+        color = (25, 200, 244) if own else (20, 48, 220)
+        cv2.ellipse(frame, center, (39, 39), 0, -90, round(hp * 3.6) - 90, color, 5)
+    return cv2.resize(frame, (width, width * 9 // 16))
+
+
+@pytest.mark.parametrize("rank,hp,width", [(1, 68, 1600), (3, 100, 1920), (8, 82, 1280), (4, 18, 1600)])
+def test_global_health_follows_the_gold_arc(rank, hp, width):
+    class OCR:
+        def ocr_lines(self, crops):
+            return [("?", 0)] * len(crops)
+
+    rival = 1 if rank != 1 else 2
+    frame = leaderboard([(rival, 91, False), (rank, hp, True)], width)
+    lines = [dict(text="Llineup", x=.227, y=.047, score=.91),
+             dict(text="Buy EXP", x=.069, y=.917, score=.98),
+             dict(text="91", x=.944, y=(130 + (rival - 1)*93.5)/1080, score=.99),
+             dict(text=str(hp), x=.944, y=(130 + (rank - 1)*93.5)/1080, score=.98)]
+    labels = dd._global_hud(frame, lines, OCR())
+    assert [(l["hud"], l["text"]) for l in labels] == [("hp", f"hp {hp}")]
+    assert labels[0]["y"] == pytest.approx(lines[-1]["y"], abs=.001)
+    assert dd._global_hud(frame, lines[1:], OCR()) == []
+    lines.append(dict(text="Refresh", x=.96, y=.695, score=.98))
+    assert dd._global_hud(frame, lines, OCR()) == []
+
+
+def test_hp_rejects_missing_ambiguous_and_conflicting_signals():
+    class OCR:
+        def ocr_single_line(self, crop):
+            assert crop.shape == (34, 50, 3)
+            return ("68", .98)
+
+    frame = leaderboard([(1, 68, True)])
+    assert dd._player_hp(frame, [], OCR())[1][0] == "68"
+    assert dd._player_hp(leaderboard([(1, 68, False)]), [], OCR()) is None
+    assert dd._player_hp(leaderboard([(1, 68, True), (3, 54, True)]), [], OCR()) is None
+    assert dd._player_hp(frame, [dict(text="8", x=.944, y=.12, score=.99)], OCR()) is None
+    assert dd._player_hp(leaderboard([(1, 18, True)]), [], OCR()) is None

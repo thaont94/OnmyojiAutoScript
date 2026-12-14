@@ -154,7 +154,9 @@ function processResult(active, result, ms) {
     "Dấu — là chưa rõ. Những quân chỉ hiện hình có thể bị bỏ sót.";
   status(still ? "Ảnh tĩnh" : video.paused ? "Đã tạm dừng" : "Đang đọc",true);
   if (!state.visible) {
-    if (state.reason === "choice") waiting("Đang chọn phù chú, chờ xác nhận tài nguyên");
+    if (state.reason === "ended") show("Trận đã kết thúc","Đã dừng gợi ý mua quân. Chờ trận tiếp theo.");
+    else if (state.reason === "choice") waiting("Đang chọn phù chú, chờ xác nhận tài nguyên");
+    else if (state.reason === "draft") waiting("Đang chọn thức thần, chờ trở về bàn cờ");
     else if (state.reason === "spectator") waiting("Đang xem đối thủ");
     else if (state.reason === "checking") waiting("Đang đối chiếu khung hình");
     else waiting("Chưa nhận ra thông tin trận");

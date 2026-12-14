@@ -165,3 +165,68 @@ test("Rolling Global shop retains empty slots and counts separate copies", () =>
   assert.deepEqual(tracker.observe(partial,1000).shop,[]);
   assert.deepEqual(tracker.observe(partial,2000).shop.map(u=>u.slot),[1,5]);
 });
+
+test("Only a centered Global end message cancels trailing board advice",()=>{
+  const board=[line("Lineup",.047,.22),line("Buy EXP",.92,.069),line("35 ROUD",.023,.39,.726),
+    line("Follaw-Up",.346,.09),line("22",.92,.956)];
+  const live=readLabels([...board,line("Game Over",.33,.92)]);
+  assert.equal(live.round,35);
+  assert.equal(live.gold,22);
+  assert.deepEqual(live.traits,["Truy Kích"]);
+  assert.deepEqual(live.resources,[]);
+  const end=readLabels([...board,line("Game Over",.338,.501,.916)]);
+  assert.equal(end.reason,"ended");
+  const t=new LiveTracker();
+  t.observe(live,1000);
+  assert.equal(t.observe(live,2000).visible,true);
+  assert.equal(t.observe(end,3000).reason,"ended");
+  assert.equal(t.observe(live,5000).visible,false);
+  assert.equal(t.observe(live,6000).visible,false);
+  assert.equal(t.observe(live,9000).reason,"checking");
+  assert.equal(t.observe(live,10000).visible,true);
+  t.observe(end,11000);
+  assert.equal(t.observe({...live,round:1},12000).reason,"checking");
+  assert.equal(t.observe({...live,round:1},13000).visible,true);
+  assert.equal(readLabels([line("35 ROUD",.023,.4),line("Level 7")]).visible,false);
+});
+
+test("Global HP requires the personal row and clears when covered", () => {
+  const hud = [{...line("round 16",.02),hud:"round"}, {...line("level 6",.97),hud:"level"}];
+  const rival = line("HP 17",.12,.94);
+  const own = hp => readLabels([...hud,rival,{...line("hp "+hp,.38,.944),hud:"hp"}]);
+  const covered = readLabels([...hud,rival,line("Refresh",.69,.96)]);
+  assert.equal(covered.hp,null);
+  const t = new LiveTracker();
+  t.observe(own(82),1000);
+  assert.equal(t.observe(own(82),2000).hp,82);
+  assert.equal(t.observe(covered,3000).hp,null);
+  assert.equal(t.observe(own(68),4000).hp,null);
+  assert.equal(t.observe(own(68),5000).losing,true);
+});
+
+test("Global abbreviations stay in the shop and do not merge normal and SP cards", () => {
+  const hud = [{...line("round 24",.02),hud:"round"},line("Refresh",.69,.96)];
+  const state = readLabels([...hud,line("SATORI",.39,.30),line("Shiro Mujouf",.39,.46),
+    line("Blazing",.39,.60),line("Yuki",.39,.74),line("Frosty",.39,.886),
+    line("Yuki",.39,.928),{...line("Frosty Yuki",.387,.91,.90),hud:"offer"},
+    line("Ignis",.56,.50), line("SATORI",.58,.54)]);
+  assert.deepEqual(state.field,[]);
+  assert.deepEqual(state.shop.map(c=>c.name),["Giác","Quỷ Sứ Bạch","SP Ngọc Tảo Tiền","Tuyết Đồng Tử","SP Tuyết Nữ"]);
+  const ambiguous = readLabels([...hud,line("Hakuzosu",.39,.31),line("Senhime",.39,.446),
+    line("Frosty",.39,.588),line("Yuki",.39,.627),line("lgnis",.39,.75)]);
+  assert.deepEqual(ambiguous.shop.map(c=>[c.slot,c.name]),[[1,"Hakuzosu"],[2,"Senhime"],[4,"SP Linh Ngạn Cơ"]]);
+});
+
+test("Global menus and spectator OCR variants suspend advice on the correct screen", () => {
+  const board = [line("Lineup",.047,.227),line("Buy EXP",.92,.069),line("1 ROUND",.018,.396),line("38",.92,.955)];
+  for (const label of ["Select an Amulet", "SelectanAmulef"]) {
+    assert.equal(readLabels([...board,line(label,.126,.505)]).reason,"choice");
+    assert.equal(readLabels([...board,line(label,.126,.92)]).visible,true);
+  }
+  for (const label of ["Spectaling","Spectaiing","Spectaing"]) {
+    assert.equal(readLabels([...board,line(label,.72,.50)]).reason,"spectator");
+    assert.equal(readLabels([...board,line(label,.72,.91)]).visible,true);
+  }
+  assert.equal(readLabels([line("Lineup",.047,.178),line("XX2Demon31",.023,.574)]).reason,"draft");
+  assert.equal(readLabels([...board,line("Demon",.023,.574)]).visible,true);
+});
