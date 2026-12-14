@@ -194,3 +194,28 @@ def test_hp_rejects_missing_ambiguous_and_conflicting_signals():
     assert dd._player_hp(leaderboard([(1, 68, True), (3, 54, True)]), [], OCR()) is None
     assert dd._player_hp(frame, [dict(text="8", x=.944, y=.12, score=.99)], OCR()) is None
     assert dd._player_hp(leaderboard([(1, 18, True)]), [], OCR()) is None
+
+
+def test_bench_signatures_reject_unknowns_and_ambiguous_matches(monkeypatch):
+    from module.server import demon_duel_bench as bench
+    for name, bits in bench._REFERENCES.items():
+        assert bench._match(bits) == (name, 1.0)
+    assert bench.read_bench(np.zeros((900, 1600, 3), dtype=np.uint8)) == []
+    monkeypatch.setattr(bench, "_REFERENCES", {"first": 1, "second": 2})
+    assert bench._match(1) is None
+
+
+@pytest.mark.parametrize("digit,score,expected", [("7", .98, ["level 7"]), ("1", .99, []), ("7", .72, [])])
+def test_level_seven_retry(digit, score, expected):
+    class OCR:
+        def ocr_lines(self, crops):
+            return [("?", 0), ("1", .84), ("?", 0)]
+
+        def ocr_single_line(self, crop):
+            assert crop.shape == (38, 34, 3)
+            return digit, score
+
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    lines = [dict(text="Lineup", x=.227, y=.047, score=.98),
+             dict(text="Buy EXP", x=.069, y=.917, score=.98)]
+    assert [l["text"] for l in dd._global_hud(frame, lines, OCR())] == expected

@@ -137,15 +137,17 @@ export function readLabels(raw, teams = []) {
     (l.score >= .68 && l.y < .2 && l.x > .3 && l.x < .65 && /^\d{1,2}回目[XA×]{0,4}$/i.test(l.text))))
     .map(l => ({...l, key:compact(l.text)})).sort(byPosition);
   const names = lexicon(teams);
-  const globalHud = lines.some(l => l.hud && l.hud !== "offer") ||
+  const globalHud = lines.some(l => l.hud && l.hud !== "offer" && l.hud !== "bench") ||
     (lines.some(l => l.key === "lineup" && l.x < .28 && l.y < .09) &&
      lines.some(l => l.key === "buyexp" && l.x < .15 && l.y > .86));
   // The Global board remains on screen after the final round. Ignore chat and player names.
-  if (globalHud && lines.some(l => l.key === "gameover" && l.score >= .85 &&
-      Math.abs(l.x-.5) < .08 && Math.abs(l.y-.34) < .06)) {
+  const results = lines.some(l => l.key === "youfinishedthedemonduel" && l.score >= .85 &&
+    Math.abs(l.x-.32) < .08 && Math.abs(l.y-.49) < .05);
+  if (results || (globalHud && lines.some(l => l.key === "gameover" && l.score >= .85 &&
+      Math.abs(l.x-.5) < .08 && Math.abs(l.y-.34) < .06))) {
     return {visible:false,reason:"ended"};
   }
-  const field = [], shop = [], anchors = [], candidates = [], hits = [];
+  const field = [], bench = [], shop = [], anchors = [], candidates = [], hits = [];
   const metrics = {level:null,round:null,hp:null,gold:null,blades:null,seals:null,split:null};
   const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
   let title = false, shield = false;
@@ -165,6 +167,19 @@ export function readLabels(raw, teams = []) {
   const itemNames = new Map(teams.flatMap(t => t.needs).map(n => [compact(n),n]));
   for (const l of lines) {
     const k = l.key;
+    if (l.hud === "bench") {
+      // A reserve portrait is neither a deployed unit nor a shop offer.
+      // Do not infer stars, equipment or trait activation from this row.
+      if (globalHud && Math.abs(l.y-.866) < .02 && l.x > .18 && l.x < .85 && l.score >= .85) {
+        const unit = names.get(k) || names.get(shopAliases.get(k));
+        const name = unit?.name || shopNames.get(k);
+        if (name) {
+          bench.push({name});
+          hits.push(l);
+        }
+      }
+      continue;
+    }
     if (/^(?:demonduel|百鬼棋局)(?:s?\d+)?$/.test(k)) title = true;
     if (/^(?:spectating|watching|dangxem|观战中|觀戰中|查看对手|敌方阵容)$/.test(k) ||
         (/^specta[li]?ing$/.test(k) && Math.abs(l.x-.5) < .055 && Math.abs(l.y-.72) < .04))
@@ -296,7 +311,7 @@ export function readLabels(raw, teams = []) {
   if (field.length > (metrics.level ?? 10)) field.length = 0;
   const total = metrics.seals;
   if (total !== null && field.filter(u => u.seal).length > total) metrics.seals = null;
-  return {visible:true, ...metrics, shield, items, resources:[...resources], traits:[...traits], field, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
+  return {visible:true, ...metrics, shield, items, resources:[...resources], traits:[...traits], field, bench, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
 }
 
 const fingerprint = a => JSON.stringify(a);
@@ -331,10 +346,10 @@ export class LiveTracker {
     for (const key of counters) {
       if (next[key] !== prev[key]) state[key] = null;
     }
-    for (const key of ["field","shop","items","resources","traits"]) {
+    for (const key of ["field","bench","shop","items","resources","traits"]) {
       const known = new Map();
-      for (const v of prev[key]) known.set(fingerprint(v),(known.get(fingerprint(v)) || 0) + 1);
-      state[key] = next[key].filter(v => {
+      for (const v of prev[key] || []) known.set(fingerprint(v),(known.get(fingerprint(v)) || 0) + 1);
+      state[key] = (next[key] || []).filter(v => {
         const k = fingerprint(v);
         if (!known.get(k)) return false;
         known.set(k,known.get(k)-1);
@@ -351,6 +366,13 @@ export class LiveTracker {
     state.losing = (state.hp !== null && state.hp <= 20) || now < this.riskUntil;
     return state;
   }
+}
+
+// Multiplicity is the number of visible cards, not the number of stars.
+export function reserveCounts(bench = []) {
+  const counts = new Map();
+  for (const {name} of bench) counts.set(name,(counts.get(name) || 0) + 1);
+  return counts;
 }
 
 export function liveAdvice(state, teams = []) {

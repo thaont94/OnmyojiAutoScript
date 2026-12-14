@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {LiveTracker, liveAdvice, readLabels} from "../module/server/web/ui/dd/live-model.js";
+import {LiveTracker, liveAdvice, readLabels, reserveCounts} from "../module/server/web/ui/dd/live-model.js";
 import {parseTeams} from "../module/server/web/ui/dd/model.js";
 
 const line = (text,y=.1,x=.2,score=.98) => ({text,y,x,score,h:.034,w:.09});
@@ -229,4 +229,26 @@ test("Global menus and spectator OCR variants suspend advice on the correct scre
   }
   assert.equal(readLabels([line("Lineup",.047,.178),line("XX2Demon31",.023,.574)]).reason,"draft");
   assert.equal(readLabels([...board,line("Demon",.023,.574)]).visible,true);
+});
+
+test("Reserve counts stay separate from deployed units and clear on disappearance", () => {
+  const hud = [{...line("round 29",.02),hud:"round"},{...line("level 7",.97),hud:"level"}];
+  const card = (name,x) => ({...line(name,.866,x,.91),hud:"bench"});
+  const a = readLabels([...hud,card("Ubume",.4),card("Ubume",.48),card("Komatsu",.56)]);
+  assert.deepEqual([...reserveCounts(a.bench)],[["Cô Hoạch Điểu",2],["Tiểu Tùng Hoàn",1]]);
+  assert.deepEqual([a.field,a.shop,a.resources],[[],[],[]]);
+  const t = new LiveTracker();
+  t.observe(a,1000);
+  assert.equal(t.observe(a,2000).bench.length,3);
+  const b = readLabels([...hud,card("Ubume",.55),card("Kuro",.63)]);
+  assert.deepEqual(t.observe(b,3000).bench,[{name:"Cô Hoạch Điểu"}]);
+  assert.deepEqual(t.observe(readLabels(hud),4000).bench,[]);
+  assert.deepEqual(readLabels([...hud,line("Ubume",.866,.45),card("Hana",.12)]).bench,[]);
+  assert.equal(readLabels([card("Ubume",.5)]).visible,false);
+});
+
+test("The results page ends advice even without the board", () => {
+  const result = line("You finished the Demon Duel",.49,.32);
+  assert.equal(readLabels([result]).reason,"ended");
+  assert.equal(game({...result,x:.95}).visible,true);
 });

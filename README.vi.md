@@ -75,7 +75,9 @@ Dữ liệu lấy từ **DD Master Knowledge Base V1.2 – Full S4** của FakeC
 
 **Đọc HP trên Global.** Để bảng xếp hạng bên phải hiển thị trọn vẹn. Trợ lý tìm viền vàng quanh ảnh đại diện của bạn và đối chiếu số bên cạnh với độ dài viền. Khi cửa hàng che bảng, viền quá ngắn hoặc hai tín hiệu không khớp, HP sẽ hiện **—**. Sau khi đóng cửa hàng, chờ hai lần đọc liên tiếp. Khi nhận ra màn hình chọn phù, chọn thức thần hoặc xem đối thủ, trợ lý tạm ngừng gợi ý mua quân. Dòng **Game Over** báo hiệu kết thúc trận.
 
-**Giới hạn nhận diện.** Bản thử nghiệm dựa vào tên quân, nhãn chỉ số và vị trí chữ. Ví dụ, trợ lý có thể đọc `Lv. 8`, `HP 42` hoặc `Shiki 2★`. Chữ nhỏ, hiệu ứng che khuất hoặc bố cục cửa hàng khác có thể làm kết quả sai. Trợ lý chưa nhận diện được quân chỉ hiện mô hình 3D hay Ấn chỉ hiện biểu tượng. Hãy đối chiếu danh sách quân trên sân và trong cửa hàng trước khi mua.
+**Hàng dự bị trên Global.** Giữ trọn hàng thẻ ở mép dưới cửa sổ. Trợ lý so sánh hình trên thẻ với 26 mẫu đã kiểm tra, ngay trên máy của bạn. Ví dụ, “Cô Hoạch Điểu ×2” nghĩa là đã nhận ra hai thẻ cùng tên. Nếu cửa hàng cũng có quân đó, số thẻ dự bị hiện ngay bên cạnh tên quân và trong cửa sổ nổi. Hãy xem lại số sao trước khi mua. Thẻ dự bị không được tính vào quân trên sân hay mốc kích hoạt hệ.
+
+**Giới hạn nhận diện.** Trợ lý có thể bỏ sót thẻ ngoài bộ mẫu, thẻ đang di chuyển hoặc bị hiệu ứng che khuất. Ví dụ, trợ lý có thể đọc `Lv. 8`, `HP 42` hoặc `Shiki 2★`. Chữ nhỏ, hiệu ứng che khuất hoặc bố cục cửa hàng khác có thể làm kết quả sai. Trợ lý chưa nhận diện được quân chỉ hiện mô hình 3D hay Ấn chỉ hiện biểu tượng. Hãy đối chiếu danh sách quân trên sân và trong cửa hàng trước khi mua.
 
 **Quyền riêng tư.** Trình duyệt gửi từng khung hình đến OAS qua địa chỉ cục bộ trên chính máy của bạn. Tính năng này không thu âm, ghi ảnh ra đĩa, gửi ảnh lên dịch vụ trực tuyến hay ghi đè trạng thái hai thẻ nhập tay. Trợ lý chỉ đưa ra gợi ý. Bạn tự thao tác trong trò chơi.
 

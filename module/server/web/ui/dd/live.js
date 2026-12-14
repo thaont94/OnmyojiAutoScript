@@ -1,5 +1,5 @@
 import {currentTeams} from "./app.js";
-import {LiveTracker, readLabels, liveAdvice} from "./live-model.js";
+import {LiveTracker, readLabels, liveAdvice, reserveCounts} from "./live-model.js";
 
 import {teams as seasonTeams} from "./season-data.js";
 import {resources, seasonAdvice} from "./season.js";
@@ -35,6 +35,7 @@ function mini() {
   const d = floating.document;
   d.body.replaceChildren(textNode("small", "OAS  /  " + $("liveStatus").textContent, d),
     textNode("h2", $("liveTitle").textContent, d), textNode("p", $("liveTip").textContent, d),
+    ...[...$("liveShop").children].filter(row => row.dataset.match).map(row => textNode("p",row.textContent,d)),
     ...[...$("liveBuys").children].map(row => textNode("strong", row.textContent, d)));
 }
 function show(title, tip, sample = {}, hints = [], plan = null) {
@@ -46,9 +47,18 @@ function show(title, tip, sample = {}, hints = [], plan = null) {
     metric.append(textNode("span",label), textNode("strong",sample[key] ?? "—"));
     return metric;
   }));
+  const reserve = reserveCounts(sample.bench);
+  $("liveBench").replaceChildren(...Array.from(reserve, ([name,n]) =>
+    textNode("span", n > 1 ? name + " ×" + n : name)));
   for (const [key,id] of [["field","liveField"],["shop","liveShop"]]) {
-    $(id).replaceChildren(...(sample[key] || []).map(u =>
-      textNode("span", (u.slot ? "Ô " + u.slot + " · " : "") + u.name + (u.stars ? " " + u.stars + "★" : "") + (u.seal ? " · Ấn" : ""))));
+    $(id).replaceChildren(...(sample[key] || []).map(u => {
+      const copies = key === "shop" && reserve.get(u.name);
+      const chip = textNode("span", (u.slot ? "Ô " + u.slot + " · " : "") + u.name +
+        (u.stars ? " " + u.stars + "★" : "") + (u.seal ? " · Ấn" : "") +
+        (copies ? " · Dự bị có " + copies + " thẻ" : ""));
+      if (copies) chip.dataset.match = "true";
+      return chip;
+    }));
   }
   const notes = {mountain:"Chu Ấn Thất Giác Sơn · chưa rõ lượt", bladeSeen:"Ấn Đoạn Nhận · chưa rõ số lượng"};
   const labels = (sample.resources || []).map(k => resources[k] || notes[k]);
@@ -151,7 +161,7 @@ function processResult(active, result, ms) {
   overlay(active.boxes);
   $("speed").textContent = Math.round(ms) + " ms · " + frame.width + "×" + frame.height;
   $("quality").textContent = (still ? "Ảnh tĩnh · Chỉ đọc một lần. " : "Đối chiếu hai lần đọc liên tiếp. ") +
-    "Dấu — là chưa rõ. Những quân chỉ hiện hình có thể bị bỏ sót.";
+    "Dấu — là chưa rõ. Số thẻ dự bị có thể thiếu và không cho biết số sao.";
   status(still ? "Ảnh tĩnh" : video.paused ? "Đã tạm dừng" : "Đang đọc",true);
   if (!state.visible) {
     if (state.reason === "ended") show("Trận đã kết thúc","Đã dừng gợi ý mua quân. Chờ trận tiếp theo.");

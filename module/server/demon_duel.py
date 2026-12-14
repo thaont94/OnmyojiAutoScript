@@ -105,12 +105,12 @@ def _global_hud(frame, lines, recognizer):
 
     regions, images = [], []
 
-    def add(key, rect, binary=False):
+    def add(key, rect, binary=False, threshold=135):
         x, y, r, b = rect
         crop = frame[round(y*h/1080):round(b*h/1080), round(x*w/1920):round(r*w/1920)]
         if binary:
             gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
-            mask = cv2.threshold(gray, 135, 255, cv2.THRESH_BINARY_INV)[1]
+            mask = cv2.threshold(gray, threshold, 255, cv2.THRESH_BINARY_INV)[1]
             crop = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)
         images.append(crop)
         regions.append((key, rect))
@@ -148,6 +148,15 @@ def _global_hud(frame, lines, recognizer):
                 "gold": r"(0|[1-9]\d{0,2})", "split": r"([2468])", "hp": r"([1-9]\d?|100)"}
     # Batching a badge together with long words pads its tiny digit excessively.
     readings = list(zip(regions, recognizer.ocr_lines(images)))
+    # At level 7 the glow can erase the top stroke on a small badge.
+    # Retry only uncertain 1/7 readings, never override a confident digit.
+    if len(readings) >= 2:
+        text, score = readings[1][1]
+        if text.strip() in {"1", "7"} and score < .90:
+            add("level", (216, 1034, 250, 1072), binary=True, threshold=165)
+            retry = recognizer.ocr_single_line(images[-1])
+            if retry and retry[0].strip() == "7" and retry[1] >= .94:
+                readings[1] = (regions[-1], retry)
     if split:
         y = round(split["y"] * 1080)
         add("split", (74, y + 15, 103, y + 46))
@@ -171,6 +180,8 @@ def _global_hud(frame, lines, recognizer):
         labels.append({"text": text, "score": round(float(score), 3), "hud": key,
                        "x": round((x+r)/3840, 4), "y": round((y+b)/2160, 4),
                        "w": round((r-x)/1920, 4), "h": round((b-y)/1080, 4)})
+    from module.server.demon_duel_bench import read_bench
+    labels.extend(read_bench(frame))
     return labels
 
 
