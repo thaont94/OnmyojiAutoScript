@@ -61,6 +61,7 @@ class TestExtractor(unittest.TestCase):
             page.click("#trial")
             parts = 0
             images = {}
+            samples = {}
             while True:
                 page.locator("#saveLink:not([hidden]), #run:enabled").first.wait_for()
                 if page.is_enabled("#run"):
@@ -78,6 +79,11 @@ class TestExtractor(unittest.TestCase):
                     info = json.loads(data)
                     self.assertEqual(info["part"], parts)
                     self.assertEqual(len(archive.namelist()), len(info["images"]) + 1)
+                    full = [row for row in info["images"] if row["region"] == "full"]
+                    if len(full) > 3:
+                        full = [full[0], full[len(full)//2], full[-1]]
+                    for row in full:
+                        samples[row["name"]] = (parts, archive.getinfo(row["name"]).CRC)
                     for row in info["images"]:
                         key = (row["timeMs"], row["region"])
                         self.assertNotIn(key, images)
@@ -92,6 +98,24 @@ class TestExtractor(unittest.TestCase):
             self.assertEqual(images[4500, "full"], [0, 54, 960, 486])
             self.assertEqual(images[0, "shop"][0], images[0, "card1"][0])
             self.assertEqual(images[0, "shop"][2], images[0, "card5"][2])
+            # Repack existing parts in reverse selection order, without re-encoding.
+            archives = sorted(directory.glob("*.zip"), reverse=True)
+            page.set_input_files("#zipFiles", archives)
+            with page.expect_download() as result:
+                page.click("#saveLink")
+            with ZipFile(result.value.path()) as archive:
+                self.assertIsNone(archive.testzip())
+                manifest = json.loads(archive.read("manifest.json"))
+                self.assertEqual(manifest["sourceRun"], info["run"])
+                actual = {row["name"]: (row["sourcePart"], archive.getinfo(row["name"]).CRC)
+                          for row in manifest["images"]}
+                self.assertEqual(actual, samples)
+            page.click("#resume")
+            expect(page.locator("#chooseZip")).to_be_enabled()
+            page.set_input_files("#zipFiles", {"name": "bad.zip", "mimeType": "application/zip",
+                                               "buffer": b"not a ZIP"})
+            expect(page.locator("#message")).to_be_visible()
+            expect(page.locator("#saveLink")).to_be_hidden()
             self.assertEqual(errors, [])
             browser.close()
 

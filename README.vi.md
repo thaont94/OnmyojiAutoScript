@@ -71,6 +71,8 @@ Dữ liệu lấy từ **DD Master Knowledge Base V1.2 – Full S4** của FakeC
 
 **Vì sao gợi ý đổi đội?** Trợ lý ưu tiên điều kiện đã đọc, so sánh chủ lực, số quân khớp và quân trong cửa hàng. Khi có đủ tài nguyên, C05 được ưu tiên hơn C04 và C09 hơn C08. Nếu chỉ thấy tên hệ hoặc vài quân, dòng **Kiểm tra** nhắc bạn đối chiếu điều kiện trước khi theo bài. Các nhãn đang hiển thị có thể là phần thưởng chưa chọn. Khi một nhãn biến mất, trợ lý không tự giữ lại tài nguyên từ ảnh cũ. Mở **Bàn tham khảo** để xem sơ đồ và ngự hồn ngay trong thẻ Trực tiếp.
 
+**Global trên Steam, tiếng Anh.** Chọn cửa sổ game 16:9, ưu tiên 1920×1080. Giữ nguyên cả thanh vòng đấu, nút Lineup và Buy EXP. OAS đọc thêm các vùng nhỏ cho vòng, cấp, vàng, số trên biểu tượng Split và hàng tên trong cửa hàng. Đưa con trỏ ra khỏi chỉ số cần đọc. Các mốc 2/4/6/8 bên trái không cho biết số Ấn. Phần tên hệ có thể bao gồm hệ chưa kích hoạt.
+
 **Giới hạn nhận diện.** Bản thử nghiệm dựa vào tên quân, nhãn chỉ số và vị trí chữ. Ví dụ, trợ lý có thể đọc `Lv. 8`, `HP 42` hoặc `Shiki 2★`. Chữ nhỏ, hiệu ứng che khuất hoặc bố cục cửa hàng khác có thể làm kết quả sai. Trợ lý chưa nhận diện được quân chỉ hiện mô hình 3D hay Ấn chỉ hiện biểu tượng. Hãy đối chiếu danh sách quân trên sân và trong cửa hàng trước khi mua.
 
 **Quyền riêng tư.** Trình duyệt gửi từng khung hình đến OAS qua địa chỉ cục bộ trên chính máy của bạn. Tính năng này không thu âm, ghi ảnh ra đĩa, gửi ảnh lên dịch vụ trực tuyến hay ghi đè trạng thái hai thẻ nhập tay. Trợ lý chỉ đưa ra gợi ý. Bạn tự thao tác trong trò chơi.
@@ -82,9 +84,11 @@ Bạn có thể dùng ngay một tệp [DD-Extractor.html](module/server/web/ui/
 
 Nếu đã cập nhật cả dự án trên Windows, bấm đúp `trich-anh.bat` để mở bằng trình duyệt mặc định. Nếu máy chặn mở HTML trực tiếp, chạy `start-vi.bat` rồi vào **Demon Duel → Trực tiếp → [Trích ảnh từ video MP4](http://127.0.0.1:22267/ui/dd/DD-Extractor.html)**.
 
+**Nếu đã có ZIP cũ**, mở bản DD Extractor mới, chọn **3 ảnh toàn cảnh mỗi gói** rồi bấm **Chọn các ZIP cũ**. Có thể chọn nhiều ZIP gốc từ cùng một lần trích. Bấm **Tải** rồi **Đã lưu, tiếp tục** cho đến khi xong. Mỗi ZIP mới tối đa 20 MB. Chế độ mẫu lấy ảnh đầu, giữa và cuối từ thư mục `full` của từng gói có ảnh toàn cảnh. Nếu trước đó chưa chọn Toàn cảnh, chọn **Tất cả ảnh**. Các tệp gốc được giữ nguyên, không cần mở lại video.
+
 1. Bấm **Chọn video** hoặc kéo tệp MP4 vào trang. Ưu tiên MP4 H.264. Tua đến cảnh cửa hàng hiện rõ, bấm **Bắt đầu tại đây**. Chọn **Kết thúc tại đây** nếu chỉ cần một đoạn.
 2. Nếu video có dải đen ở hai mép, bấm **Dò lại viền đen** trên cảnh sáng. Nếu công cụ cắt mất nội dung, bấm **Dùng cả khung**. Hai nút này đặt lại mọi vùng nên hãy dùng trước khi chỉnh tay.
-3. Tích vào các vùng cần lưu. Bấm tên từng vùng để xem trước rồi kéo chuột vẽ lại khung nếu lệch. Các vị trí ban đầu chỉ là ước lượng. Chọn **Lưu thêm 5 ô cửa hàng bằng nhau** khi khung cửa hàng vừa khít cả 5 thẻ. Với **Ngự hồn** hoặc **Phù chú**, chọn riêng đoạn đang mở bảng tương ứng.
+3. Tích vào các vùng cần lưu. Bấm tên từng vùng để xem trước rồi kéo chuột vẽ lại khung nếu lệch. Các vị trí ban đầu chỉ là ước lượng. Chọn **Lưu thêm 5 ô cửa hàng** khi khung cửa hàng vừa khít cả 5 thẻ. Trên Global 16:9, khung mặc định tính đến mép phải của thẻ thứ năm bị khuất. Nếu vẽ lại bằng chuột, năm ô được chia đều. Với **Ngự hồn** hoặc **Phù chú**, chọn riêng đoạn đang mở bảng tương ứng.
 4. Bắt đầu với **2 giây**, **JPG**, lọc **Vừa** và **20 MB** mỗi ZIP. Bấm **Thử 10 khung** và chọn thư mục. Giải nén gói thử để kiểm tra chữ, hình và vị trí cắt. Nếu chữ nhỏ bị nhòe, thử PNG. Nếu thiếu thay đổi nhỏ, tắt lọc gần trùng. Các vùng gần như một màu luôn bị bỏ qua.
 5. Bấm **Trích ảnh** rồi chọn thư mục để chạy cả đoạn. Giữ trang mở. Mỗi lần chạy tạo một thư mục riêng có tên bắt đầu bằng `DD-`. Nút **Dừng và đóng gói** lưu phần đã trích. Nếu trình duyệt không cho ghi vào thư mục, chọn **Tải từng gói ZIP**, bấm liên kết tải từng gói rồi **Đã lưu, tiếp tục**.
 6. Mỗi ZIP mở riêng được. Ảnh được xếp theo vùng như `shop` (cửa hàng), `field` (trên sân), `bench` (dự bị), `card1` đến `card5` (từng ô). Tệp `manifest.json` ghi vị trí cắt theo pixel, độ phân giải và thời điểm lấy mẫu. Giới hạn dung lượng áp dụng cho từng ZIP, tổng dung lượng có thể lớn hơn video gốc.

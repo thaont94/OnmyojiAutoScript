@@ -79,6 +79,12 @@ body.dragging #stage{outline:4px solid #61bc99}
 <main>
 <noscript>Hãy bật JavaScript trong Chrome hoặc Edge để chạy công cụ.</noscript>
 <div id="message" role="alert" hidden></div>
+<fieldset id="pack" class="panel" style="margin-bottom:14px">
+<div class="row"><h2>Đã có ZIP từ DD Extractor?</h2>
+<select id="mode" aria-label="Ảnh cần giữ"><option value="sample">3 ảnh toàn cảnh mỗi gói</option><option value="full">Mọi ảnh toàn cảnh</option><option value="all">Tất cả ảnh</option></select>
+<button id="chooseZip" class="primary">Chọn các ZIP cũ</button><input id="zipFiles" type="file" accept=".zip" multiple hidden></div>
+<p class="hint">Chọn nhiều gói cùng lần trích. Tạo ZIP mới tối đa 20 MB ngay trên máy, giữ nguyên ảnh gốc. Chế độ mẫu lấy ảnh đầu, giữa và cuối mỗi gói nếu có. Kiểm tra tên người chơi và tin nhắn trước khi gửi.</p>
+</fieldset>
 <div class="grid">
 <div>
 <section class="panel">
@@ -116,7 +122,7 @@ body.dragging #stage{outline:4px solid #61bc99}
 <div id="regions"></div>
 <div id="boxTools">
 <div class="row"><button id="reset">Đặt lại vùng này</button><button id="resetAll">Đặt lại mọi vùng</button></div>
-<label class="row gap"><input id="cards" type="checkbox">Lưu thêm 5 ô cửa hàng bằng nhau</label>
+<label class="row gap"><input id="cards" type="checkbox">Lưu thêm 5 ô cửa hàng</label>
 </div>
 <p class="hint">Dấu tích chọn vùng cần lưu. Bấm tên để xem vị trí. Vùng HP và toàn cảnh có thể chứa tên người chơi.</p>
 </fieldset>
@@ -177,7 +183,11 @@ const box = (r,b) => [
   b[0]+Math.round((b[2]-b[0])*r[0]), b[1]+Math.round((b[3]-b[1])*r[1]),
   b[0]+Math.round((b[2]-b[0])*r[2]), b[1]+Math.round((b[3]-b[1])*r[3])
 ];
+function global16(){
+  return Math.abs((area[2]-area[0])/(area[3]-area[1])-16/9)<.025;
+}
 function initial(id) {
+  if(id==="shop" && global16())return box([.292,.070,1,.42],area);
   return box(defaults[id][2],area);
 }
 function adjustArea(rect) {
@@ -208,10 +218,16 @@ function detectArea() {
   const x=Math.round(trim(false)*frame.width), y=Math.round(trim(true)*frame.height);
   adjustArea([x,y,frame.width-x,frame.height-y]);
 }
+// Global 16:9 clips the last slot at the right screen edge. Manual boxes stay equal.
+function divider(i) {
+  if(global16() && regions.shop.every((v,j)=>v===initial("shop")[j]))
+    return Math.min(1,i*282/(1920-561));
+  return i/5;
+}
 function boxes() {
   const all = checked().map(id=>[id,regions[id]]);
   if(chosen("shop") && $("cards").checked) for(let i=0;i<5;i++) {
-    all.push(["card"+(i+1),box([i/5,0,(i+1)/5,1],regions.shop)]);
+    all.push(["card"+(i+1),box([divider(i),0,divider(i+1),1],regions.shop)]);
   }
   return all;
 }
@@ -231,7 +247,7 @@ function update(){
   ctx.lineWidth=Math.max(2,w/450);
   ctx.strokeRect(x,y,sw,sh);
   if (active==="shop" && $("cards").checked) {
-    for(let i=1;i<5;i++) ctx.strokeRect(x+sw*i/5,y,0,sh);
+    for(let i=1;i<5;i++) ctx.strokeRect(x+sw*(drag ? i/5 : divider(i)),y,0,sh);
   }
   $("cropName").textContent=defaults[active][0]+(chosen(active)?"":" · Chưa chọn lưu");
   $("cropSize").textContent=sw+" × "+sh+" px";
@@ -288,7 +304,7 @@ overlay.onpointerup=e=>{
 };
 overlay.onpointercancel=()=>{drag=null;update();};
 function enable(){
-  $("pick").disabled=busy;
+  $("pack").disabled=$("pick").disabled=busy;
   $("scrub").disabled=!ready||busy;
   $("zones").disabled=$("options").disabled=busy;
   $("trial").disabled=$("run").disabled=!ready||busy;
@@ -497,6 +513,109 @@ async function writeZip(dir,name,blob){
   await download(name,blob);
   return false;
 }
+// Read only ZIP STORE files emitted by this page. No decompression or filesystem paths.
+async function readPart(file) {
+  const invalid=()=>{throw Error("Gói không hợp lệ. Chọn ZIP gốc do DD Extractor tạo, không nén lại.");};
+  if(file.size<22 || file.size>91000000) invalid();
+  const bytes=async (a,n)=>new Uint8Array(await file.slice(a,a+n).arrayBuffer());
+  const end=new DataView((await bytes(file.size-22,22)).buffer);
+  const start=end.getUint32(16,true), count=end.getUint16(10,true);
+  if(end.getUint32(0,true)!==0x06054b50 || start>=file.size-22 ||
+     file.size-start>2000000 || count>8001) invalid();
+  const dir=await bytes(start,file.size-22-start),v=new DataView(dir.buffer);
+  const decoder=new TextDecoder(), entries=new Map();
+  let offset=0;
+  for(let i=0;i<count;i++){
+    if(offset+46>dir.length || v.getUint32(offset,true)!==0x02014b50 ||
+       v.getUint16(offset+10,true)!==0 || v.getUint16(offset+8,true)!==0x800) invalid();
+    const size=v.getUint32(offset+24,true), n=v.getUint16(offset+28,true);
+    const p=v.getUint32(offset+42,true)+30+n;
+    const name=decoder.decode(dir.subarray(offset+46,offset+46+n));
+    if(p+size>start || !size || entries.has(name) || n>100 ||
+       (name!=="manifest.json" && !/^[a-z]+[1-5]?\/[0-9]+ms\.(jpg|png)$/.test(name))) invalid();
+    entries.set(name,{p,size,crc:v.getUint32(offset+16,true)});
+    offset+=46+n;
+  }
+  async function get(name) {
+    const e=entries.get(name);
+    if(!e)invalid();
+    const data=await bytes(e.p,e.size);
+    if(crc32(data)!==e.crc) throw Error("Kiểm tra CRC thất bại. Gói có dữ liệu bị hỏng.");
+    return data;
+  }
+  if(!entries.has("manifest.json") || entries.get("manifest.json").size>2000000) invalid();
+  const m=JSON.parse(decoder.decode(await get("manifest.json")));
+  if(m.schema!==1 || !Array.isArray(m.images) || m.images.length!==count-1 ||
+     !/^DD-\d{8}-[a-f0-9]{12}$/.test(m.run) || !Number.isSafeInteger(m.part)) invalid();
+  const seen=new Set();
+  for(const row of m.images){
+    if(!entries.has(row.name) || seen.has(row.name) || row.name==="manifest.json" ||
+       row.name.split("/")[0]!==row.region || !Number.isSafeInteger(row.timeMs) ||
+       !Array.isArray(row.rect) || row.rect.length!==4 || !row.rect.every(Number.isSafeInteger)) invalid();
+    seen.add(row.name);
+  }
+  return {m,get};
+}
+async function repack(files) {
+  if(busy || !files.length)return;
+  video.pause();
+  busy=true;stopping=false;enable();warn("");
+  $("job").scrollIntoView({block:"nearest"});
+  $("status").textContent="Đang kiểm tra các gói ZIP…";
+  $("folderLabel").textContent=$("counts").textContent="";
+  $("progress").value=0;
+  const mode=$("mode").value, run=runId();
+  let total=0, saved=0, parts=0, writer;
+  const report=()=>{
+    $("counts").textContent=saved+" / "+total+" ảnh · "+parts+" ZIP · tối đa 20 MB mỗi gói";
+    $("progress").value=total?saved/total:0;
+  };
+  try {
+    const inputs=[], seen=new Set();
+    for(const file of files){
+      if(stopping)break;
+      const {m,get}=await readPart(file);
+      if(inputs.length && m.run!==inputs[0].m.run)throw Error("Hãy chọn các gói thuộc cùng một lần trích.");
+      if(seen.has(m.part))throw Error("Có gói bị chọn hai lần.");
+      seen.add(m.part);
+      let rows=m.images;
+      if(mode!=="all")rows=rows.filter(r=>r.region==="full");
+      if(mode==="sample" && rows.length>3)
+        rows=[rows[0],rows[Math.floor(rows.length/2)],rows.at(-1)];
+      total+=rows.length;
+      inputs.push({m,get,rows});
+    }
+    if(stopping){$("status").textContent="Đã dừng";return;}
+    if(!total)throw Error("Gói không có ảnh toàn cảnh. Hãy chọn Tất cả ảnh.");
+    inputs.sort((a,b)=>a.m.part-b.m.part);
+    const {images,part,...meta}=inputs[0].m;
+    writer=archive(20000000,{...meta,run,sourceRun:meta.run,selection:mode},async(name,blob)=>{
+      await download(name,blob);
+      parts++;report();
+    });
+    report();
+    for(const {rows,get,m} of inputs){
+      if(stopping)break;
+      for(const {name,region,timeMs,rect} of rows){
+        if(stopping)break;
+        $("status").textContent="Đang lấy ảnh từ gói "+m.part;
+        const data=await get(name);
+        if(mode!=="all" && data.length>19990000)throw Error("Một ảnh vượt 20 MB.");
+        await writer.add(name,data,{timeMs,region,rect,sourcePart:m.part});
+        saved++;report();
+      }
+    }
+    await writer.flush();
+    $("status").textContent=stopping?"Đã dừng":"Đã tạo xong ZIP nhỏ";
+  }catch(e){
+    $("status").textContent="Không hoàn tất";
+    warn(e.message);
+  }finally{
+    busy=false;stopping=false;enable();
+  }
+}
+$("chooseZip").onclick=()=>$("zipFiles").click();
+$("zipFiles").onchange=e=>{repack([...e.target.files]);e.target.value="";};
 function runId(){
   const date=new Date();
   const random=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>b.toString(16).padStart(2,"0")).join("");

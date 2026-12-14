@@ -42,7 +42,11 @@ const resourceKeys = {
   fire:/^(?:hoalinh|火灵|azurebasan)$/,
   sprite:/^(?:bangtinh|蚌精|seasprite)$/
 };
-const traitNames = new Map();
+const traitNames = new Map(Object.entries({
+  split:"Phân Liệt", sixrealms:"Lục Đạo", armor:"Giáp Trụ", echoes:"Hồi Hưởng",
+  echces:"Hồi Hưởng", frost:"Hàn Sương", frast:"Hàn Sương", orb:"Quỷ Hỏa",
+  foxspirit:"Hồ Yêu", remembrance:"Di Niệm", mtseptem:"Thất Giác Sơn"
+}));
 for (const [zh,vi] of terms.slice(48,65)) {
   const label = vi.split(" (")[0];
   traitNames.set(zh,label);
@@ -60,7 +64,7 @@ const numberLabels = [
 ];
 
 function lexicon(teams) {
-  const names = new Map();
+  const names = new Map([["tanuki",{name:"Tanuki"}],["yotohime",{name:"Yoto Hime"}]]);
   for (const [id, list] of Object.entries(aliases)) {
     for (const alias of [units[id],...list]) names.set(compact(alias), {id,name:units[id]});
   }
@@ -113,6 +117,9 @@ export function readLabels(raw, teams = []) {
     (l.score >= .68 && l.y < .2 && l.x > .3 && l.x < .65 && /^\d{1,2}回目[XA×]{0,4}$/i.test(l.text))))
     .map(l => ({...l, key:compact(l.text)})).sort(byPosition);
   const names = lexicon(teams);
+  const globalHud = lines.some(l => l.hud && l.hud !== "offer") ||
+    (lines.some(l => l.key === "lineup" && l.x < .28 && l.y < .09) &&
+     lines.some(l => l.key === "buyexp" && l.x < .15 && l.y > .86));
   const field = [], shop = [], anchors = [], candidates = [], hits = [];
   const metrics = {level:null,round:null,hp:null,gold:null,blades:null,seals:null,split:null};
   const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
@@ -132,8 +139,20 @@ export function readLabels(raw, teams = []) {
       return {visible:false, reason:"spectator"};
     const area = shopTag.test(k) ? "shop" : fieldTag.test(k) ? "field" : otherTag.test(k) ? "other" : null;
     if (area) anchors.push({...l,area});
+    // The Global round label precedes battle icons, sometimes merged by OCR.
+    if (globalHud && l.y < .055 && l.x > .32 && l.x < .60) {
+      const round = k.match(/^([1-9]\d?)round/);
+      if (round) { values.round.add(Number(round[1])); hits.push(l); }
+    }
+    if (globalHud && l.y > .895 && l.y < .945 && l.x > .93 && l.x < .98 &&
+        /^(?:0|[1-9]\d{0,2})$/.test(k) && l.score >= .92) {
+      values.gold.add(Number(k));
+      hits.push(l);
+    }
     const adjacent = neighbor(l,lines,/^[x×]?\d{1,3}(?:%|\/100)?$/);
     for (const [key,pattern,max] of numberLabels) {
+      // A player profile can also show "2 Split". Trust only the left badge here.
+      if (globalHud && key === "split" && l.hud !== "split") continue;
       const m = k.match(pattern) || (adjacent && (k + adjacent).match(pattern));
       if (!m) continue;
       const num = Number(m[1] ?? m[2]);
@@ -156,6 +175,8 @@ export function readLabels(raw, teams = []) {
       if (pattern.test(k)) { resources.add(key); hits.push(l); }
     }
     if (itemNames.has(k)) items.push(itemNames.get(k));
+    // Exclude leaderboard names, side-panel labels and the bottom reserve.
+    if (globalHud && (l.x < .18 || l.y > .75 || (l.x > .83 && Math.abs(l.y-.389) > .022))) continue;
     const star = k.match(starText);
     const label = k.replace(starText,"");
     const marked = sealSuffix.test(label);
@@ -169,6 +190,26 @@ export function readLabels(raw, teams = []) {
   }
   for (const [k, set] of Object.entries(values)) if (set.size === 1) metrics[k] = [...set][0];
   const shops = anchors.filter(a => a.area === "shop");
+  // A second OCR pass can see the same card. Match by slot, never by name:
+  // two copies offered in different slots are two distinct purchases.
+  if (globalHud) {
+    const slots = new Map();
+    for (const c of candidates) {
+      if (Math.abs(c.y - .389) > .022 || c.x < .29) continue;
+      const slot = Math.min(4,Math.floor((c.x - .29) / .147));
+      const old = slots.get(slot);
+      if (!old || c.score > old.score) slots.set(slot,c);
+    }
+    const winners = new Set(slots.values());
+    for (let i = candidates.length - 1; i >= 0; --i) {
+      const c = candidates[i];
+      if (Math.abs(c.y - .389) <= .022 && c.x >= .29 && !winners.has(c))
+        candidates.splice(i,1);
+    }
+    if (slots.size >= 2 || shops.length) {
+      for (const c of slots.values()) c.offer = true;
+    }
+  }
   // Offers near a refresh button can sit above the button. A horizontal price-odds row
   // also identifies the upper shop, but do not interpret a player's HP as a price.
   const odds = lines.filter(l => /^\d{1,2}%$/.test(l.key) && l.y < .60);
@@ -191,7 +232,7 @@ export function readLabels(raw, teams = []) {
     rows.at(-1).push(c);
   }
   for (const l of rows.flatMap(row => row.sort((a,b) => a.x-b.x))) {
-    const where = region(l, anchors, shops);
+    const where = l.offer ? "shop" : region(l, anchors, shops);
     if (!where) continue;
     // A single uncertain glyph needs corroborating unit names on the same row.
     if (l.uncertain && (l.score < .82 || !hud ||

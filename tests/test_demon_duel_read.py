@@ -100,3 +100,29 @@ def test_bundled_ocr_on_generated_text():
     assert response.status_code == 200
     texts = {line["text"].lower().replace(" ", "") for line in response.json()["lines"]}
     assert {"round21", "enma"}.issubset(texts)
+
+
+def test_english_hud_only_refines_anchored_16_9_views():
+    class OCR:
+        def ocr_lines(self, crops):
+            assert len(crops) == 8
+            assert crops[1].shape == (36, 35, 3)
+            assert crops[1].min() == 255
+            return [("32 ROUND", .97), ("7", .96), ("03", .95),
+                    ("Kaoru", .98), ("Yuki Onna", .96), ("Kujaku-Myoo", .96),
+                    ("Tanuki", .92), ("Yoto Hime", .91)]
+
+        def ocr_single_line(self, crop):
+            assert crop.shape == (31, 29, 3)
+            return ("2", .96)
+
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    lines = [dict(text="Lineup", x=.227, y=.047, score=.98),
+             dict(text="Buy EXP", x=.069, y=.917, score=.98),
+             dict(text="Split", x=.075, y=.253, score=.95),
+             dict(text="Refresh", x=.96, y=.695, score=.90)]
+    assert dd._global_hud(frame, lines[1:], OCR()) == []
+    assert dd._global_hud(frame[:, :1440], lines, OCR()) == []
+    labels = dd._global_hud(frame, lines, OCR())
+    assert [r["text"] for r in labels] == [
+        "round 32", "level 7", "Kaoru", "Yuki Onna", "Kujaku-Myoo", "Tanuki", "Yoto Hime", "split 2"]

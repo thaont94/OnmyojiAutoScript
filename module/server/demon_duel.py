@@ -1,4 +1,5 @@
 """Local, read-only OCR for the browser-selected Demon Duel window."""
+import re
 from functools import lru_cache
 from io import BytesIO
 from threading import Lock
@@ -34,6 +35,76 @@ def _decode(data: bytes):
         raise HTTPException(422, "Khung hình không hợp lệ.") from exc
 
 
+def _global_hud(frame, lines, recognizer):
+    """Refine small labels on the English 16:9 board only, using small OCR crops."""
+    import cv2
+
+    h, w = frame.shape[:2]
+    if w < 900 or abs(w / h - 16 / 9) > .025:
+        return []
+
+    # Two independent anchors keep unrelated games, menus and other layouts out.
+    def at(pattern, x, y, dx=.035, dy=.03):
+        return next((line for line in lines
+                     if abs(line["x"] - x) < dx and abs(line["y"] - y) < dy
+                     and re.fullmatch(pattern, line["text"].replace(" ", ""), re.I)), None)
+
+    if not (at("lineup", .227, .047) and
+            (at("buy(?:exp?)?", .069, .917) or at(r"\d+/\d+", .069, .800))):
+        return []
+
+    regions, images = [], []
+
+    def add(key, rect, binary=False):
+        x, y, r, b = rect
+        crop = frame[round(y*h/1080):round(b*h/1080), round(x*w/1920):round(r*w/1920)]
+        if binary:
+            gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY)
+            mask = cv2.threshold(gray, 135, 255, cv2.THRESH_BINARY_INV)[1]
+            crop = cv2.cvtColor(mask, cv2.COLOR_GRAY2BGR)
+        images.append(crop)
+        regions.append((key, rect))
+
+    add("round", (681, 6, 810, 42))
+    add("level", (215, 1034, 250, 1070), binary=True)
+    add("gold", (1806, 972, 1868, 1007))
+    # The badge sits to the left of the ladder. The ladder itself is not a count.
+    split = next((l for l in lines if l["text"].lower() == "split" and
+                  .053 < l["x"] < .106 and .13 < l["y"] < .74 and l["score"] >= .72), None)
+    # An open shop shows a row of names and/or a refresh button.
+    row = [l for l in lines if .29 < l["x"] < .99 and abs(l["y"] - .389) < .018
+           and re.search("[a-zA-Z]{3}", l["text"])]
+    if at("refresh", .96, .695, .06) or len(row) >= 2:
+        for i in range(5):
+            add("offer", (566 + i*282, 396, 770 + i*282, 440))
+
+    labels = []
+    patterns = {"round": r"([1-9]\d?)\s*round", "level": r"(10|[1-9])",
+                "gold": r"(0|[1-9]\d{0,2})", "split": r"([2468])"}
+    # Batching a badge together with long words pads its tiny digit excessively.
+    readings = list(zip(regions, recognizer.ocr_lines(images)))
+    if split:
+        y = round(split["y"] * 1080)
+        add("split", (74, y + 15, 103, y + 46))
+        result = recognizer.ocr_single_line(images[-1])
+        if result:
+            readings.append((regions[-1], result))
+    for (key, (x, y, r, b)), (text, score) in readings:
+        text = text.strip()
+        if key == "offer":
+            if score < .84 or not re.fullmatch(r"[A-Za-z][A-Za-z '.-]{2,28}", text):
+                continue
+        else:
+            match = re.fullmatch(patterns[key], text, re.I)
+            if not match or score < (.80 if key == "round" else .90):
+                continue
+            text = key + " " + match[1]
+        labels.append({"text": text, "score": round(float(score), 3), "hud": key,
+                       "x": round((x+r)/3840, 4), "y": round((y+b)/2160, 4),
+                       "w": round((r-x)/1920, 4), "h": round((b-y)/1080, 4)})
+    return labels
+
+
 def read_frame(data: bytes):
     if not _gate.acquire(blocking=False):
         raise HTTPException(429, "Đang xử lý một khung hình khác.")
@@ -42,7 +113,8 @@ def read_frame(data: bytes):
         frame = _decode(data)
         h, w = frame.shape[:2]
         try:
-            results = _recognizer().detect_and_ocr(frame, drop_score=0.65, box_thresh=0.5)
+            recognizer = _recognizer()
+            results = recognizer.detect_and_ocr(frame, drop_score=0.65, box_thresh=0.5)
         except Exception as exc:
             raise HTTPException(503, "Không chạy được OCR. Kiểm tra ppocr-onnx và onnxruntime của OAS.") from exc
         lines = []
@@ -60,6 +132,11 @@ def read_frame(data: bytes):
                 "w": round(float(x1 - x0) / w, 4),
                 "h": round(float(y1 - y0) / h, 4),
             })
+        try:
+            lines.extend(_global_hud(frame, lines, recognizer))
+        except Exception:
+            # Optional fine pass must not discard a valid full-frame reading.
+            pass
         return {"lines": lines, "elapsedMs": round((perf_counter() - start) * 1000)}
     finally:
         _gate.release()

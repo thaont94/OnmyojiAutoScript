@@ -120,3 +120,27 @@ test("An uncertain single Chinese character requires corroboration from the row"
   assert.deepEqual(game(shop,line("阎魔",.29,.3),line("蟹姬",.3,.6),huan).shop.map(u=>u.id),
     ["enma","kani","kaoru"]);
 });
+
+test("English Steam HUD separates the round, gold and Split badge from thresholds and opponent stats", () => {
+  const hud = [line("Lineup",.047,.227),line("Buy EXP",.917,.069),
+    line("31 RoundXXXX@Prep35",.023,.45),line("20",.92,.957),line("4",.88,.08),
+    line("Six Realms",.16,.093),line("Split",.25,.075),line("2/4/6/8",.284,.083),
+    line("8Split",.62,.66),line("Enma",.6,.9),line("Kaoru",.9,.45)];
+  const frame = readLabels(hud);
+  assert.deepEqual([frame.round,frame.gold,frame.split,frame.seals],[31,20,null,null]);
+  assert.deepEqual(frame.traits,["Lục Đạo","Phân Liệt"]);
+  assert.deepEqual(frame.field,[]);
+  const refined = readLabels([...hud,{...line("split 2",.28,.046),hud:"split"}]);
+  assert.equal(refined.split,2);
+  assert.equal(readLabels(hud.slice(2,8)).visible,false);
+});
+
+test("Global shop uses one reading per slot and keeps duplicates between slots", () => {
+  const shop = ["Kaoru","Yuki Onna","Kujaku-Myoo","Tanuki","Yoto Hime"];
+  const read = offers => readLabels([{...line("round 32",.02),hud:"round"},line("Kaoru",.39,.32),
+    ...offers.map((name,i)=>({...line(name,.387,.348+i*.147),hud:"offer"}))]);
+  const frame=read(shop);
+  assert.deepEqual(frame.shop.map(u=>u.name),["Huân","Tuyết Nữ","Khổng Tước Minh Vương","Tanuki","Yoto Hime"]);
+  assert.equal(frame.field.length,0);
+  assert.deepEqual(read(["Kaoru","Kaoru"]).shop.map(u=>u.id),["kaoru","kaoru"]);
+});
