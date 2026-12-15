@@ -32,6 +32,15 @@ _SIGNATURES = {
     "Shiki": "fef1b70026183404003000fb9f0f2e1d83064d3c977ddc9efdfc7c6242149eb19cc108",
     "Zashiki": "fe04671e6e39107000fe803c1e097313333331615b2fbd56d4de385084239cff9c6308",
     "Jinkougyou": "f731b6100e78b800067080013f8f9e8e8f07051d9787efad2dbd3de639dee318c21080",
+    "Hououka": "c9877f1f610af80003f40018fff9c969939986dfcb4f66a35ddd5c60d6f7ffdcb42318",
+    "Shiro Mujou": "fc13ebec7c24e62202c000f81ecfce0e8f2daceeafdf7fb7fffeff7ae7394800000000",
+    "Kingyo": "f71f7767340600011cff006effb9eac5c30735a234e7c58ed54f4ff7bde1d39500e108",
+    "Hakuzosu": "f0f4302190053ffa047c80cfdfff8e8f8d0f0705a6a2ce54f46d3ce737bc4118c61080",
+    "Aoandon": "8cbfa8c39c28400e70fa00bd9f0e4f4e070f1f9b0bbfbf566cee6cc630842100000000",
+    "Omoikane": "e3b4b3406c18101660fc06203e0f0f8d4f8f4ae85af6f5e3b7be7c6004210a04000000",
+    "Taira no": "f1b07718120010fc1ff08030171f8f8f4b1b39b9bdafefefebe5cffffffffffffff798",
+    "Odokuro": "e0fa3f5056100c4800ff80331fff555c9da119953e126336515d3e7286f3dac7384600",
+    "Blazing": "d87eb3e40e28786c63e0003f5f4cf67a2b3b199b93cfef9b95a50fee7bfd6b18e7db08",
 }
 _REFERENCES = {name: int(bits, 16) for name, bits in _SIGNATURES.items()}
 

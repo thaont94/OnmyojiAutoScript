@@ -61,7 +61,14 @@ const shopNames = new Map(Object.entries({
 }));
 const shopSlot = x => Math.min(5, 1 + Math.round((x - .325) / .147));
 const inShopRow = l => l.x >= .27 && Math.abs(l.y - .389) <= .022;
+// A trailing price glyph sometimes joins the name in the cropped offer OCR.
+const offerCorrections = new Map(Object.entries({
+  yamawaroj:"yamawaro", yamawarof:"yamawaro", yamawarop:"yamawaro",
+  kankoy:"kanko", kankoj:"kanko", kankod:"kanko", kankot:"kanko",
+  hakurof:"hakuro", satorid:"satori", kappad:"kappa", kappaf:"kappa"
+}));
 const traitNames = new Map(Object.entries({
+  tokoyo:"Tokoyo", takoyo:"Tokoyo", remembranc:"Di Niệm", mt0e:"Đại Giang Sơn", torid:"Lưu Hỏa",
   arakawa:"Hoang Xuyên", sealand:"Hải Quốc", underworld:"Minh Phủ",
   torrid:"Lưu Hỏa", forging:"Đoạn Nhận", shapeshift:"Dị Hình",
   protection:"Bảo Hộ", protectian:"Bảo Hộ", heiankyo:"Bình An Kinh", mtoe:"Đại Giang Sơn",
@@ -145,10 +152,12 @@ export function readLabels(raw, teams = []) {
     (lines.some(l => l.key === "lineup" && l.x < .28 && l.y < .09) &&
      lines.some(l => l.key === "buyexp" && l.x < .15 && l.y > .86));
   // The Global board remains on screen after the final round. Ignore chat and player names.
-  const results = lines.some(l => l.key === "youfinishedthedemonduel" && l.score >= .85 &&
+  const results = lines.some(l => /^youfinishedthedemonduel(?:congratulationsonreachingrank.*)?$/.test(l.key) && l.score >= .85 &&
     Math.abs(l.x-.32) < .08 && Math.abs(l.y-.49) < .05);
-  const standings = lines.some(l => /^dem[oe]nduelrankno/.test(l.key) && l.x < .26 && l.y < .09) &&
-    lines.some(l => l.key === "bond" && Math.abs(l.x-.834) < .04 && Math.abs(l.y-.137) < .025) &&
+  const standings = lines.some(l => /^dem[oe]nduelrankn[oe]/.test(l.key) && l.x < .26 && l.y < .09) &&
+    lines.some(l => Math.abs(l.y-.137) < .025 && (
+      (l.key === "bond" && Math.abs(l.x-.834) < .04) ||
+      (l.key === "ddcoin" && Math.abs(l.x-.93) < .035))) &&
     lines.some(l => l.key === "rank" && l.x < .08 && Math.abs(l.y-.137) < .025);
   if (standings || results || (globalHud && lines.some(l => l.key === "gameover" && l.score >= .85 &&
       Math.abs(l.x-.5) < .08 && Math.abs(l.y-.34) < .06))) {
@@ -229,8 +238,9 @@ export function readLabels(raw, teams = []) {
       hits.push(l);
     }
     if (l.x < .22) {
-      const label = l.traitState && /^str[oac]ngb[oec]dy$/.test(k) ? "Cường Thể" :
-        traitNames.get(l.traitState ? k.replace(/['’]/g,"") : k);
+      const badge = l.traitState ? k.replace(/['’]/g,"") : k;
+      const label = l.traitState && /^str[oac]?ngb[oaec]dy$/.test(badge) ? "Cường Thể" :
+        traitNames.get(badge);
       if (label) {
         traits.add(label);
         if (l.traitState === "active") activeTraits.add(label);
@@ -247,7 +257,9 @@ export function readLabels(raw, teams = []) {
     const star = k.match(starText);
     const label = k.replace(starText,"");
     const marked = sealSuffix.test(label);
-    const n = label.replace(sealSuffix,"");
+    const printed = label.replace(sealSuffix,"");
+    const n = globalHud && l.hud === "offer" && inShopRow(l) ?
+      offerCorrections.get(printed) || printed : printed;
     if (!n) continue;
     let unit = names.get(n);
     if (globalHud && inShopRow(l)) {

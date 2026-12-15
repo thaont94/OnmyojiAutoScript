@@ -279,3 +279,34 @@ test("Global standings require the rank and bond headers", () => {
   assert.notEqual(game(title).reason,"ended");
   assert.equal(game(title,line("Rank",.137,.04),line("Bond",.137,.834)).reason,"ended");
 });
+
+test("Global reserve portraits keep variant and duplicate counts separate from seals", () => {
+  const hud = [{...line("round 29",.02),hud:"round"},{...line("level 8",.97),hud:"level"}];
+  const frame = readLabels([...hud, ...["Blazing","Blazing","Aoandon","Shiro Mujou","Kingyo","Odokuro","Hououka"]
+    .map((name,i) => ({...line(name,.866,.28+i*.078),hud:"bench"}))]);
+  assert.deepEqual([...reserveCounts(frame.bench)], [
+    ["SP Ngọc Tảo Tiền",2],["Thanh Hành Đăng",1],["Quỷ Sứ Bạch",1],
+    ["Kim Ngư Cơ",1],["Hoang Khô Lâu",1],["Phượng Hoàng Hỏa",1]
+  ]);
+  assert.deepEqual([frame.field,frame.shop,frame.seals],[[],[],null]);
+});
+
+test("Price glyph corrections apply only to cropped Global offers", () => {
+  const hud = [{...line("round 4",.02),hud:"round"},{...line("level 4",.97),hud:"level"}];
+  const offer = {...line("Yamawaro J",.389,.325),hud:"offer"};
+  const raw = readLabels([...hud,offer,line("Kanko y",.389,.472),
+    {...line("Strng Bcdy",.16,.09),traitState:"active"},
+    {...line("Takoyo",.25,.09),traitState:"inactive"}]);
+  assert.deepEqual(raw.shop.map(u=>u.name),["Sơn Đồng"]);
+  assert.deepEqual(raw.activeTraits,["Cường Thể"]);
+  assert.deepEqual(raw.inactiveTraits,["Tokoyo"]);
+});
+
+test("Global win message and DD Coin results clear offers", () => {
+  const win = "You finished the Demon Duel.Congratulations on reaching Rank No.1";
+  assert.equal(game(line(win,.49,.335)).reason,"ended");
+  assert.notEqual(game(line(win,.9,.335)).reason,"ended");
+  const rank = line("Demon Duel·Rank Ne.f",.053,.148);
+  assert.equal(game(rank,line("Rank",.137,.04),line("DD Coin",.137,.93)).reason,"ended");
+  assert.notEqual(game(rank,line("Rank",.137,.04),line("DD Coin",.4,.93)).reason,"ended");
+});
