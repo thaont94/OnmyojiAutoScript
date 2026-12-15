@@ -252,3 +252,30 @@ test("The results page ends advice even without the board", () => {
   assert.equal(readLabels([result]).reason,"ended");
   assert.equal(game({...result,x:.95}).visible,true);
 });
+
+import {seasonAdvice} from "../module/server/web/ui/dd/season.js";
+
+test("Global guide waits for two lit badges and does not unlock the resource gate", () => {
+  const sample = traitState => readLabels([
+    {...line("Round 20",.02,.45),hud:"round"}, {...line("Level 7",.97),hud:"level"},
+    {...line("Follow-Up",.16,.09),traitState:"active"},
+    {...line("Echces",.254,.085),traitState}
+  ]);
+  const grey = sample("inactive"), lit = sample("active");
+  assert.deepEqual(grey.inactiveTraits,["Hồi Hưởng"]);
+  assert.equal(seasonAdvice(grey).plan.team.id,"C01");
+  assert.equal(seasonAdvice(sample("unknown")).plan.team.id,"C01");
+  const tracker = new LiveTracker();
+  tracker.observe(grey,1000);
+  assert.equal(seasonAdvice(tracker.observe(lit,2000)).plan.team.id,"C01");
+  const advice = seasonAdvice(tracker.observe(lit,3000));
+  assert.equal(advice.plan.team.id,"C04");
+  assert.equal(advice.plan.ready,false);
+  assert.deepEqual(advice.hints,[]);
+});
+
+test("Global standings require the rank and bond headers", () => {
+  const title = line("Demen Duel·Rank No.1",.056,.15);
+  assert.notEqual(game(title).reason,"ended");
+  assert.equal(game(title,line("Rank",.137,.04),line("Bond",.137,.834)).reason,"ended");
+});

@@ -85,6 +85,33 @@ def _player_hp(frame, lines, recognizer):
     return ("hp", rect), (str(hp), score)
 
 
+def _mark_traits(frame, lines):
+    """Distinguish lit badges from grey previews on the anchored Global sidebar."""
+    import numpy as np
+
+    h, w = frame.shape[:2]
+
+    def brightness(left, top, right, bottom):
+        tile = frame[round(top*h/1080):round(bottom*h/1080),
+                     round(left*w/1920):round(right*w/1920)]
+        return np.percentile(tile.max(axis=2), 95)
+
+    for line in lines:
+        x, y = line["x"] * 1920, round(line["y"] * 1080)
+        if not (110 < x < 211 and 160 <= y <= 784 and abs((y - 173 + 50) % 100 - 50) < 8):
+            continue
+        # The badge can be bronze, silver or gold. Confirm its brightness
+        # against the adjacent name, never against the tier ladder below.
+        icon = brightness(59, y - 6, 86, y + 31)
+        name = brightness(111, y - 11, 203, y + 10)
+        if icon >= 175 and name >= 150:
+            line["traitState"] = "active"
+        elif 85 <= icon <= 141 and 75 <= name <= 142:
+            line["traitState"] = "inactive"
+        else:
+            line["traitState"] = "unknown"
+
+
 def _global_hud(frame, lines, recognizer):
     """Refine small labels on the English 16:9 board only, using small OCR crops."""
     import cv2
@@ -103,6 +130,7 @@ def _global_hud(frame, lines, recognizer):
             (at("buy(?:exp?)?", .069, .917) or at(r"\d+/\d+", .069, .800))):
         return []
 
+    _mark_traits(frame, lines)
     regions, images = [], []
 
     def add(key, rect, binary=False, threshold=135):
@@ -121,7 +149,7 @@ def _global_hud(frame, lines, recognizer):
     add("gold", (1806, 972, 1868, 1007))
     # The badge sits to the left of the ladder. The ladder itself is not a count.
     split = next((l for l in lines if l["text"].lower() == "split" and
-                  .053 < l["x"] < .106 and .13 < l["y"] < .74 and l["score"] >= .72), None)
+                  l.get("traitState") != "inactive" and .053 < l["x"] < .106 and .13 < l["y"] < .74 and l["score"] >= .72), None)
     # The row slides horizontally while the shop opens or rerolls. Name widths
     # vary, but their left edges keep the same pitch, even across empty slots.
     pitch = 282

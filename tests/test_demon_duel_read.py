@@ -219,3 +219,15 @@ def test_level_seven_retry(digit, score, expected):
     lines = [dict(text="Lineup", x=.227, y=.047, score=.98),
              dict(text="Buy EXP", x=.069, y=.917, score=.98)]
     assert [l["text"] for l in dd._global_hud(frame, lines, OCR())] == expected
+
+
+def test_global_trait_badge_requires_matching_text_brightness():
+    frame = np.zeros((1080, 1920, 3), dtype=np.uint8)
+    lines = []
+    for y, icon, name in [(173, 215, 172), (273, 110, 106), (373, 210, 102)]:
+        frame[y-6:y+31, 59:86, 2] = icon
+        frame[y-11:y+10, 111:203] = name
+        lines.append(dict(x=.09, y=y/1080))
+    lines.extend([dict(x=.45, y=173/1080), dict(x=.09, y=205/1080)])
+    dd._mark_traits(frame, lines)
+    assert [l.get("traitState") for l in lines] == ["active", "inactive", "unknown", None, None]

@@ -138,6 +138,8 @@ function step(id,s) {
 
 export function seasonAdvice(state, pin = "") {
   const s = {field:[],shop:[],resources:[],traits:[],...state};
+  // Only lit Global badges can suggest a guide. They cannot unlock a resource gate.
+  if (s.checkedTraits) s.traits = s.activeTraits || [];
   const ranked = rankSeason(s);
   const ready = ranked.filter(p => p.ready);
   let plan = ranked.find(p => p.team.id === pin) || ready[0];

@@ -29,6 +29,9 @@ _SIGNATURES = {
     "Yamausagi": "ef0fa8e086259406c2ff803c1f3a8b8f0f4f8d8fd71f4f5f8ece6f7ac7799e30000000",
     "Yamawaro": "fc1132007079400606fc80fa1ffb070e8f0f4eae9eb7ed87ed6f8e73ce31def39c6310",
     "Yuki": "ff19e90030061e00043883d937cd9f1e4d4d4fabd4e8cd37c9d74c62a432900004ad00",
+    "Shiki": "fef1b70026183404003000fb9f0f2e1d83064d3c977ddc9efdfc7c6242149eb19cc108",
+    "Zashiki": "fe04671e6e39107000fe803c1e097313333331615b2fbd56d4de385084239cff9c6308",
+    "Jinkougyou": "f731b6100e78b800067080013f8f9e8e8f07051d9787efad2dbd3de639dee318c21080",
 }
 _REFERENCES = {name: int(bits, 16) for name, bits in _SIGNATURES.items()}
 

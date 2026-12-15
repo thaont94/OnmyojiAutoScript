@@ -62,6 +62,10 @@ const shopNames = new Map(Object.entries({
 const shopSlot = x => Math.min(5, 1 + Math.round((x - .325) / .147));
 const inShopRow = l => l.x >= .27 && Math.abs(l.y - .389) <= .022;
 const traitNames = new Map(Object.entries({
+  arakawa:"Hoang Xuyên", sealand:"Hải Quốc", underworld:"Minh Phủ",
+  torrid:"Lưu Hỏa", forging:"Đoạn Nhận", shapeshift:"Dị Hình",
+  protection:"Bảo Hộ", protectian:"Bảo Hộ", heiankyo:"Bình An Kinh", mtoe:"Đại Giang Sơn",
+  frcst:"Hàn Sương", orby:"Quỷ Hỏa", orbs:"Quỷ Hỏa",
   followup:"Truy Kích", follawup:"Truy Kích",
   split:"Phân Liệt", sixrealms:"Lục Đạo", armor:"Giáp Trụ", echoes:"Hồi Hưởng",
   echces:"Hồi Hưởng", frost:"Hàn Sương", frast:"Hàn Sương", orb:"Quỷ Hỏa",
@@ -143,7 +147,10 @@ export function readLabels(raw, teams = []) {
   // The Global board remains on screen after the final round. Ignore chat and player names.
   const results = lines.some(l => l.key === "youfinishedthedemonduel" && l.score >= .85 &&
     Math.abs(l.x-.32) < .08 && Math.abs(l.y-.49) < .05);
-  if (results || (globalHud && lines.some(l => l.key === "gameover" && l.score >= .85 &&
+  const standings = lines.some(l => /^dem[oe]nduelrankno/.test(l.key) && l.x < .26 && l.y < .09) &&
+    lines.some(l => l.key === "bond" && Math.abs(l.x-.834) < .04 && Math.abs(l.y-.137) < .025) &&
+    lines.some(l => l.key === "rank" && l.x < .08 && Math.abs(l.y-.137) < .025);
+  if (standings || results || (globalHud && lines.some(l => l.key === "gameover" && l.score >= .85 &&
       Math.abs(l.x-.5) < .08 && Math.abs(l.y-.34) < .06))) {
     return {visible:false,reason:"ended"};
   }
@@ -152,6 +159,8 @@ export function readLabels(raw, teams = []) {
   const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
   let title = false, shield = false;
   const items = [], resources = new Set(), traits = new Set();
+  const activeTraits = new Set(), inactiveTraits = new Set();
+  const checkedTraits = globalHud;
   const choice = lines.some(l => /^(?:chonphuchu|chonmottrongba|selectaugment|chooseanaugment|选择符咒|符咒选择|选择纹章)$/.test(l.key));
   if (choice || lines.some(l => /^selectanamule[tf]$/.test(l.key) &&
       Math.abs(l.x-.5) < .08 && Math.abs(l.y-.125) < .045))
@@ -219,7 +228,16 @@ export function readLabels(raw, teams = []) {
       values.level.add(grades.indexOf(k[0])+1);
       hits.push(l);
     }
-    if (l.x < .22 && traitNames.has(k)) { traits.add(traitNames.get(k)); hits.push(l); }
+    if (l.x < .22) {
+      const label = l.traitState && /^str[oac]ngb[oec]dy$/.test(k) ? "Cường Thể" :
+        traitNames.get(l.traitState ? k.replace(/['’]/g,"") : k);
+      if (label) {
+        traits.add(label);
+        if (l.traitState === "active") activeTraits.add(label);
+        if (l.traitState === "inactive") inactiveTraits.add(label);
+        hits.push(l);
+      }
+    }
     for (const [key,pattern] of Object.entries(resourceKeys)) {
       if (pattern.test(k)) { resources.add(key); hits.push(l); }
     }
@@ -309,9 +327,13 @@ export function readLabels(raw, teams = []) {
     (pieces > 0 && Boolean(count || anchors.length || shops.length || title));
   if (!visible) return {visible:false,reason:"unreadable"};
   if (field.length > (metrics.level ?? 10)) field.length = 0;
+  for (const name of inactiveTraits) {
+    if (activeTraits.delete(name)) inactiveTraits.delete(name);
+  }
   const total = metrics.seals;
   if (total !== null && field.filter(u => u.seal).length > total) metrics.seals = null;
-  return {visible:true, ...metrics, shield, items, resources:[...resources], traits:[...traits], field, bench, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
+  return {visible:true, ...metrics, shield, items, resources:[...resources], traits:[...traits], checkedTraits,
+    activeTraits:[...activeTraits], inactiveTraits:[...inactiveTraits], field, bench, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
 }
 
 const fingerprint = a => JSON.stringify(a);
@@ -346,7 +368,7 @@ export class LiveTracker {
     for (const key of counters) {
       if (next[key] !== prev[key]) state[key] = null;
     }
-    for (const key of ["field","bench","shop","items","resources","traits"]) {
+    for (const key of ["field","bench","shop","items","resources","traits","activeTraits","inactiveTraits"]) {
       const known = new Map();
       for (const v of prev[key] || []) known.set(fingerprint(v),(known.get(fingerprint(v)) || 0) + 1);
       state[key] = (next[key] || []).filter(v => {

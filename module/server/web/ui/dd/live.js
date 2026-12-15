@@ -62,7 +62,11 @@ function show(title, tip, sample = {}, hints = [], plan = null) {
   }
   const notes = {mountain:"Chu Ấn Thất Giác Sơn · chưa rõ lượt", bladeSeen:"Ấn Đoạn Nhận · chưa rõ số lượng"};
   const labels = (sample.resources || []).map(k => resources[k] || notes[k]);
-  for (const trait of sample.traits || []) labels.push("Hệ " + trait);
+  for (const trait of sample.traits || []) {
+    const prefix = !sample.checkedTraits ? "Hệ " : sample.activeTraits?.includes(trait) ? "Đã kích hoạt · " :
+      sample.inactiveTraits?.includes(trait) ? "Chưa kích hoạt · " : "Chưa rõ · ";
+    labels.push(prefix + trait);
+  }
   $("liveResources").replaceChildren(...labels.map(n => textNode("span",n)));
   $("liveReference").hidden = !plan;
   const ref = plan ? plan.team.id + plan.board.name : "";
