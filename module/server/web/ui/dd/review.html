@@ -1,0 +1,44 @@
+<!doctype html><html lang="vi"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>Duyệt mẫu Demon Duel</title>
+<style>body{max-width:1050px;margin:32px auto;padding:16px;font:17px system-ui;background:#121d29;color:#eee}button,select,input{font:inherit;padding:10px;margin:6px}img{max-width:100%;border:1px solid #718092}#crop{width:192px;image-rendering:auto}#progress{color:#8edab8}</style>
+<h1>Duyệt mẫu Global 7.1</h1>
+<p>Chọn thư mục data/dd-training trong OAS. Ảnh được đọc ngay trong trình duyệt của bạn. Xem quân trong ngữ cảnh trước khi chọn tên. Nếu chưa chắc, chọn Bỏ qua.</p>
+<input id="folder" type="file" webkitdirectory multiple><p id="progress">Chưa chọn thư mục</p>
+<div><img id="crop" alt="Ô quân cần gán nhãn"><img id="context" alt="Ngữ cảnh bàn đấu"></div>
+<p id="suggestion"></p><select id="label"><option value="">Chọn nhãn đã xác minh</option></select>
+<button id="save">Xác nhận và tiếp</button><button id="skip">Bỏ qua</button>
+<button id="back">Quay lại</button><button id="export">Xuất nhãn CSV</button>
+<p>CSV chỉ chứa mẫu bạn đã xác nhận. Tên gợi ý của AI có thể sai. Tệp CSV sẽ được dùng cùng bộ huấn luyện để bổ sung dữ liệu, sau khi đánh giá kết quả.</p>
+<script type="module">
+const $=id=>document.getElementById(id);
+const names={"?":"Không rõ / chưa hỗ trợ",Hakuro:"Bạch Lang",Hana:"Hoa Điểu Quyển",Kanihime:"Giải Cơ",Kaoru:"Huân",Kappa:"Hà Đồng",Komatsu:"Tiểu Tùng Hoàn",Kujira:"Cửu Thứ Lương",Kusa:"Huỳnh Thảo",Tanuki:"Tanuki",Ubume:"Cô Hoạch Điểu",Yamakaze:"Sơn Phong",Yamawaro:"Sơn Đồng",Zashiki:"Tọa Phu Đồng Tử"};
+for(const [value,text] of Object.entries(names)){$("label").add(new Option(text,value))}
+let files=new Map(),items=[],index=0,urls=[],labels=new Map();
+async function show(){
+ for(const u of urls)URL.revokeObjectURL(u);urls=[];
+ $("label").value="";
+ $("progress").textContent=items.length ? (index+1)+"/"+items.length+" · "+labels.size+" mẫu đã xác nhận" : "Không có mẫu";
+ const id=items[index];if(!id){$("crop").removeAttribute("src");$("context").removeAttribute("src");return;}
+ try{
+ const meta=JSON.parse(await files.get(id+".json").text());
+ $("suggestion").textContent="Gợi ý AI · "+(names[meta.suggested]||meta.suggested)+" · điểm "+meta.score+" · Hàng "+(meta.row+1)+" cột "+(meta.column+1);
+ for(const key of ["crop","context"]){
+  const file=files.get(id+(key==="crop"?".png":".jpg"));
+  $(key).removeAttribute("src");if(file){const u=URL.createObjectURL(file);urls.push(u);$(key).src=u}
+ }
+ $("label").value=labels.get(id)||"";
+ }catch{$("suggestion").textContent="Không mở được mẫu. Hãy bỏ qua."}
+}
+$("folder").onchange=async e=>{
+ files=new Map([...e.target.files].map(f=>[f.name,f]));
+ items=[...files.keys()].filter(n=>/^[a-f0-9]{24}\.json$/.test(n)).map(n=>n.slice(0,-5)).sort();
+ labels.clear();index=0;await show();
+};
+$("save").onclick=()=>{if(!$("label").value||!items[index])return;labels.set(items[index],$("label").value);if(index<items.length-1)index++;show()};
+$("skip").onclick=()=>{if(index<items.length-1)index++;show()};
+$("back").onclick=()=>{index=Math.max(0,index-1);show()};
+$("export").onclick=()=>{
+ const csv="sample,label,reviewed\r\n"+[...labels].map(([id,label])=>id+","+label+",yes").join("\r\n")+"\r\n";
+ const u=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));const a=document.createElement("a");a.href=u;a.download="dd-reviewed.csv";a.click();setTimeout(()=>URL.revokeObjectURL(u),2000);
+};
+</script></html>

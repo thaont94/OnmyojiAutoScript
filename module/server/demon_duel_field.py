@@ -30,10 +30,10 @@ def tiles(frame):
         x += 280 + w // 2
         y += 300 + h // 2
         for row, (cy, centers) in enumerate(rows):
-            if abs(y - cy) > 2:
+            if abs(y - cy) > 4:
                 continue
             for column, cx in enumerate(centers):
-                if abs(x - cx) <= 6:
+                if abs(x - cx) <= 8:
                     crop = view[y+22:y+126, x-61:x+61]
                     found[row, column] = cv2.resize(crop, (64, 56), interpolation=cv2.INTER_AREA)
     return found
@@ -83,13 +83,17 @@ def classify(crops):
     return [(names[p.argmax()], float(p.max())) for p in probs], device
 
 
-def read_field(frame):
+def read_field(frame, collect_samples=False):
+    read_field.collection = {"state": "idle"}
     if os.getenv("DD_FIELD_OFF") == "1":
         return [], "off"
     found = tiles(frame)
     if not found:
         return [], "idle"
     predictions, device = classify(list(found.values()))
+    if collect_samples:
+        from module.server.demon_duel_collect import collect
+        read_field.collection = collect(frame, found, predictions)
     lines = []
     for (row, col), (name, score) in zip(found, predictions):
         if name == "?" or not score >= MIN_SCORE:
@@ -98,3 +102,6 @@ def read_field(frame):
         lines.append(dict(text=name, score=round(score, 4), hud="unit", row=row, column=col,
                           x=x / 1600, y=((402, 535)[row]+74) / 900, w=122/1600, h=104/900))
     return lines, device
+
+
+read_field.collection = {"state": "off", "total": 0}

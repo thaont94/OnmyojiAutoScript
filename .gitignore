@@ -277,3 +277,7 @@ oas.bat
 data/frog_oas/
 
 .workbuddy
+# Local Demon Duel captures and reviewed training data
+data/dd-training/
+dev_tools/dd_field/train-extra*.npz
+dev_tools/dd_field/*.review.json

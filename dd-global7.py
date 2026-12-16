@@ -62,7 +62,7 @@ def main():
     import numpy as np
     try:
         _, backend = classify([np.zeros((56, 64, 3), np.uint8)])
-        print("Global 7.0 · AI sân ·", backend, "· GPU", os.getenv("DD_GPU_ID", "0")
+        print("Global 7.1 · AI sân ·", backend, "· GPU", os.getenv("DD_GPU_ID", "0")
               if backend != "CPU" else "không được sử dụng")
     except Exception as error:
         print("Lỗi mô hình. Hãy thử start-vi.bat.", error)

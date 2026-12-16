@@ -18,10 +18,10 @@ def load(part):
 
 def train():
     torch.set_num_threads(3)
-    torch.manual_seed(70)
+    torch.manual_seed(71)
     device = "cuda" if torch.cuda.is_available() else "cpu"
     print(torch.cuda.get_device_name() if device == "cuda" else "CPU", flush=True)
-    x, y, names = load("train")
+    x, y, names = load("train-extra" if (ROOT/"train-extra.npz").exists() else "train")
     x, y = x.to(device), y.to(device)
     net = nn.Sequential(
         nn.Conv2d(3, 16, 5, 2, 2), nn.BatchNorm2d(16), nn.ReLU(), nn.MaxPool2d(2),
@@ -30,18 +30,19 @@ def train():
         nn.Flatten(), nn.Dropout(.25), nn.Linear(576, len(names))
     ).to(device)
     opt = torch.optim.AdamW(net.parameters(), lr=.003)
-    for epoch in range(24):
-        if epoch == 17:
+    for epoch in range(28):
+        if epoch == 20:
             opt.param_groups[0]["lr"] = .0007
         for ix in torch.randperm(len(x), device=device).split(96):
-            batch = x[ix].roll(torch.randint(-2, 3, (2,)).tolist(), (2, 3))
+            batch = x[ix].roll(torch.randint(-4, 5, (2,)).tolist(), (2, 3))
+            background = (torch.rand(len(ix), 3, 1, 1, device=device)-.5)*.20
             jitter = .8 + torch.rand(len(ix), 1, 1, 1, device=device) * .4
-            batch = (batch * jitter + torch.randn_like(batch) * .015).clamp(0, 1)
+            batch = (background + batch * jitter + torch.randn_like(batch) * .015).clamp(0, 1)
             opt.zero_grad()
             loss = nn.functional.cross_entropy(net(batch), y[ix])
             loss.backward()
             opt.step()
-        print(f"Epoch {epoch+1}/24 · loss {loss.item():.4f}", flush=True)
+        print(f"Epoch {epoch+1}/28 · loss {loss.item():.4f}", flush=True)
     net.eval().cpu()
     test, target, test_names = load("validation")
     assert test_names == names

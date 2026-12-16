@@ -161,6 +161,12 @@ function draw(source) {
 }
 function processResult(active, result, ms) {
   const still = active.type === "image";
+  const collected = result.collection || {};
+  const collectionLabels = {active:"Đang lưu",waiting:"Chờ mẫu tiếp theo",full:"Đã đầy",
+    error:"Không ghi được mẫu",off:"Đã tắt"};
+  $("collectionStatus").textContent = (collectionLabels[collected.state] || "Chờ ô quân") +
+    (collected.total != null ? " · " + collected.total + " mẫu" : "") +
+    " · data/dd-training · tối đa 128 MB / 1.000 mẫu";
   const observed = readLabels(result.lines,active.teams);
   const state = tracker.observe(observed,performance.now(),still);
   active.boxes = observed.boxes || [];
@@ -222,7 +228,7 @@ async function scan(active) {
     let response, data;
     try {
       response = await fetch("/tool/demon-duel/read", {
-        method:"POST", body:blob, signal:abort.signal, cache:"no-store", redirect:"error", mode:"same-origin"
+        method:"POST", headers:{"x-dd-collect": $("collectSamples").checked ? "1" : "0"}, body:blob, signal:abort.signal, cache:"no-store", redirect:"error", mode:"same-origin"
       });
       data = await response.json();
     } finally { active.abort.signal.removeEventListener("abort",cancel); }

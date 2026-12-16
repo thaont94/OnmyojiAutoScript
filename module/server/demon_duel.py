@@ -213,7 +213,7 @@ def _global_hud(frame, lines, recognizer):
     return labels
 
 
-def read_frame(data: bytes):
+def read_frame(data: bytes, collect_samples=False):
     if not _gate.acquire(blocking=False):
         raise HTTPException(429, "Đang xử lý một khung hình khác.")
     try:
@@ -246,15 +246,17 @@ def read_frame(data: bytes):
             # Optional fine pass must not discard a valid full-frame reading.
             pass
         device = "idle"
+        collection = {"state": "off"}
         if any(l.get("hud") in ("level", "round", "gold") for l in lines):
             try:
                 from module.server.demon_duel_field import read_field
-                units, device = read_field(frame)
+                units, device = read_field(frame, collect_samples=collect_samples)
+                collection = read_field.collection if collect_samples else {"state": "off"}
                 lines.extend(units)
             except Exception:
                 # Missing model or acceleration runtime must leave OCR usable.
                 device = "error"
-        return {"lines": lines, "fieldDevice": device,
+        return {"lines": lines, "fieldDevice": device, "collection": collection,
                 "elapsedMs": round((perf_counter() - start) * 1000)}
     finally:
         _gate.release()
@@ -275,5 +277,5 @@ async def read_screen(request: Request):
         if len(data) + len(chunk) > MAX_BYTES:
             raise HTTPException(413, "Khung hình vượt quá 2 MB.")
         data.extend(chunk)
-    result = await run_in_threadpool(read_frame, bytes(data))
+    result = await run_in_threadpool(read_frame, bytes(data), request.headers.get("x-dd-collect") == "1")
     return JSONResponse(result, headers={"Cache-Control": "no-store"})
