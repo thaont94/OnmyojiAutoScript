@@ -231,3 +231,32 @@ def test_global_trait_badge_requires_matching_text_brightness():
     lines.extend([dict(x=.45, y=173/1080), dict(x=.09, y=205/1080)])
     dd._mark_traits(frame, lines)
     assert [l.get("traitState") for l in lines] == ["active", "inactive", "unknown", None, None]
+
+
+def test_local_field_only_uses_gold_grid_cells(monkeypatch):
+    from module.server import demon_duel_field as field
+    monkeypatch.delenv("DD_FIELD_OFF", raising=False)
+    frame = np.zeros((900, 1600, 3), np.uint8)
+    for x, y in [(465, 402), (716, 535), (573, 460), (716, 810)]:
+        frame[y-4:y+4, x-35:x+35] = (40, 205, 255)
+    frame[398:406, 559:629] = (0, 0, 255)
+    assert set(field.tiles(frame)) == {(0, 0), (1, 2)}
+    monkeypatch.setattr(field, "classify", lambda crops: ([("Hana", .98), ("Kusa", .96)], "CPU"))
+    result, device = field.read_field(frame)
+    assert len(result) == 1 and result[0]["hud"] == "unit" and device == "CPU"
+    monkeypatch.setenv("DD_FIELD_OFF", "1")
+    assert field.read_field(frame) == ([], "off")
+
+
+def test_field_onnx_batch_and_cpu_fallback(monkeypatch):
+    from module.server import demon_duel_field as field
+    monkeypatch.setattr(field, "_cpu_only", False)
+    def unavailable(cpu):
+        if not cpu:
+            raise RuntimeError("no GPU")
+        return session
+    session = field._session(True)
+    assert len(session[1]) == 14 and session[1][0] == "?"
+    monkeypatch.setattr(field, "_session", unavailable)
+    result, device = field.classify([np.zeros((56, 64, 3), dtype=np.uint8)] * 3)
+    assert device == "CPU" and len(result) == 3 and field._cpu_only

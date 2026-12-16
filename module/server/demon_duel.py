@@ -245,7 +245,17 @@ def read_frame(data: bytes):
         except Exception:
             # Optional fine pass must not discard a valid full-frame reading.
             pass
-        return {"lines": lines, "elapsedMs": round((perf_counter() - start) * 1000)}
+        device = "idle"
+        if any(l.get("hud") in ("level", "round", "gold") for l in lines):
+            try:
+                from module.server.demon_duel_field import read_field
+                units, device = read_field(frame)
+                lines.extend(units)
+            except Exception:
+                # Missing model or acceleration runtime must leave OCR usable.
+                device = "error"
+        return {"lines": lines, "fieldDevice": device,
+                "elapsedMs": round((perf_counter() - start) * 1000)}
     finally:
         _gate.release()
 

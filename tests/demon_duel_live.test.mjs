@@ -310,3 +310,23 @@ test("Global win message and DD Coin results clear offers", () => {
   assert.equal(game(rank,line("Rank",.137,.04),line("DD Coin",.137,.93)).reason,"ended");
   assert.notEqual(game(rank,line("Rank",.137,.04),line("DD Coin",.4,.93)).reason,"ended");
 });
+
+test("Local 3D matches need a stable cell, not a stable floating point score", () => {
+  const hud = [{...line("round 6",.02),hud:"round"},{...line("level 4",.97),hud:"level"}];
+  const unit = (column,score=.99) => ({...line("Hakuro",.529,(465+130*column)/1600,score),
+    hud:"unit",row:0,column});
+  const read = (...units) => readLabels([...hud,...units]);
+  const frame = read(unit(1),unit(3),unit(4,.96),{...unit(0),y:.866});
+  assert.deepEqual(frame.field.map(u=>u.cell),[1,3]);
+  assert.deepEqual([frame.bench,frame.shop,frame.seals],[[],[],null]);
+  assert.ok(frame.field.every(u=>u.name==="Bạch Lang" && !u.seal && u.stars===null));
+  const tracker = new LiveTracker();
+  tracker.observe(frame,1000);
+  const live = tracker.observe(read(unit(1,.98),unit(4)),2000);
+  assert.deepEqual(live.field.map(u=>u.cell),[1]);
+  assert.equal(live.field[0].aiScore,.98);
+  assert.deepEqual(tracker.observe(read(),3000).field,[]);
+  assert.equal(readLabels([unit(1)]).visible,false);
+  assert.deepEqual(read(unit(0),unit(1),unit(2),unit(3),unit(4)).field,[]);
+  assert.equal(read(unit(1),line("Spectating")).reason,"spectator");
+});

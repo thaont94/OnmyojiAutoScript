@@ -53,7 +53,9 @@ function show(title, tip, sample = {}, hints = [], plan = null) {
   for (const [key,id] of [["field","liveField"],["shop","liveShop"]]) {
     $(id).replaceChildren(...(sample[key] || []).map(u => {
       const copies = key === "shop" && reserve.get(u.name);
-      const chip = textNode("span", (u.slot ? "Ô " + u.slot + " · " : "") + u.name +
+      const position = u.cell == null ? "" : (u.cell < 6 ? "Trước " : "Sau ") + (u.cell%6+1) + " · ";
+      const score = u.aiScore == null ? "" : " · AI " + (u.aiScore*100).toFixed(1) + "%";
+      const chip = textNode("span", position + (u.slot ? "Ô " + u.slot + " · " : "") + u.name + score +
         (u.stars ? " " + u.stars + "★" : "") + (u.seal ? " · Ấn" : "") +
         (copies ? " · Dự bị có " + copies + " thẻ" : ""));
       if (copies) chip.dataset.match = "true";
@@ -163,7 +165,10 @@ function processResult(active, result, ms) {
   const state = tracker.observe(observed,performance.now(),still);
   active.boxes = observed.boxes || [];
   overlay(active.boxes);
-  $("speed").textContent = Math.round(ms) + " ms · " + frame.width + "×" + frame.height;
+  const backend = {CPU:"CPU",Dml:"GPU DirectML",CUDA:"GPU CUDA",idle:"Chờ ô quân",
+    off:"Đã tắt",error:"Lỗi mô hình, đang dùng OCR"}[result.fieldDevice];
+  $("speed").textContent = Math.round(ms) + " ms · " + frame.width + "×" + frame.height +
+    (backend ? " · AI sân · " + backend : "");
   $("quality").textContent = (still ? "Ảnh tĩnh · Chỉ đọc một lần. " : "Đối chiếu hai lần đọc liên tiếp. ") +
     "Dấu — là chưa rõ. Số thẻ dự bị có thể thiếu và không cho biết số sao.";
   status(still ? "Ảnh tĩnh" : video.paused ? "Đã tạm dừng" : "Đang đọc",true);

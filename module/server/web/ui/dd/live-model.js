@@ -148,7 +148,7 @@ export function readLabels(raw, teams = []) {
     (l.score >= .68 && l.y < .2 && l.x > .3 && l.x < .65 && /^\d{1,2}回目[XA×]{0,4}$/i.test(l.text))))
     .map(l => ({...l, key:compact(l.text)})).sort(byPosition);
   const names = lexicon(teams);
-  const globalHud = lines.some(l => l.hud && l.hud !== "offer" && l.hud !== "bench") ||
+  const globalHud = lines.some(l => l.hud && l.hud !== "offer" && l.hud !== "bench" && l.hud !== "unit") ||
     (lines.some(l => l.key === "lineup" && l.x < .28 && l.y < .09) &&
      lines.some(l => l.key === "buyexp" && l.x < .15 && l.y > .86));
   // The Global board remains on screen after the final round. Ignore chat and player names.
@@ -163,6 +163,7 @@ export function readLabels(raw, teams = []) {
       Math.abs(l.x-.5) < .08 && Math.abs(l.y-.34) < .06))) {
     return {visible:false,reason:"ended"};
   }
+  const portraits = new Map();
   const field = [], bench = [], shop = [], anchors = [], candidates = [], hits = [];
   const metrics = {level:null,round:null,hp:null,gold:null,blades:null,seals:null,split:null};
   const values = Object.fromEntries(Object.keys(metrics).map(k => [k,new Set()]));
@@ -185,6 +186,20 @@ export function readLabels(raw, teams = []) {
   const itemNames = new Map(teams.flatMap(t => t.needs).map(n => [compact(n),n]));
   for (const l of lines) {
     const k = l.key;
+    if (l.hud === "unit") {
+      const {row,column} = l;
+      const unit = names.get(k) || names.get(shopAliases.get(k)) ||
+        (shopNames.has(k) ? {name:shopNames.get(k)} : null);
+      if (globalHud && unit && l.score >= .97 && [0,1].includes(row) &&
+          Number.isInteger(column) && column >= 0 && column < 6 &&
+          Math.abs(l.y - (row ? .677 : .529)) < .02 &&
+          Math.abs(l.x - ((row ? 430 : 465) + column*(row ? 143 : 130))/1600) < .02) {
+        const cell = row*6 + column;
+        portraits.set(cell,{...unit,stars:null,seal:false,cell,aiScore:l.score});
+        hits.push(l);
+      }
+      continue;
+    }
     if (l.hud === "bench") {
       // A reserve portrait is neither a deployed unit nor a shop offer.
       // Do not infer stars, equipment or trait activation from this row.
@@ -338,6 +353,8 @@ export function readLabels(raw, teams = []) {
   const visible = count >= 2 || (count > 0 && (title || resources.size > 0 || (classic && traits.size >= 2))) ||
     (pieces > 0 && Boolean(count || anchors.length || shops.length || title));
   if (!visible) return {visible:false,reason:"unreadable"};
+  // Do not double-count a unit seen in both an open text panel and the 3D view.
+  if (!field.length && metrics.level != null) field.push(...portraits.values());
   if (field.length > (metrics.level ?? 10)) field.length = 0;
   for (const name of inactiveTraits) {
     if (activeTraits.delete(name)) inactiveTraits.delete(name);
@@ -348,7 +365,8 @@ export function readLabels(raw, teams = []) {
     activeTraits:[...activeTraits], inactiveTraits:[...inactiveTraits], field, bench, shop, boxes:hits.map(({x,y,w,h}) => ({x,y,w,h}))};
 }
 
-const fingerprint = a => JSON.stringify(a);
+// Match a stationary model by unit and cell even if its score fluctuates.
+const fingerprint = a => JSON.stringify(a, (key,value) => key === "aiScore" ? undefined : value);
 // Track individual observations, not raw screenshots. Never carry a shop across a reroll.
 export class LiveTracker {
   reset() {
